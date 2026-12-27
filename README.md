@@ -55,7 +55,7 @@ The payment is `log2(before / after)`, the number of times the best known progra
 
 ## Mine
 
-You need Linux, Python 3.11 or newer and a testnet wallet.
+You need 64-bit x86 Linux, Python 3.11 or newer and a testnet wallet.
 
 ```sh
 git clone https://github.com/codeswithroh/dwindle
@@ -72,7 +72,7 @@ Make `smaller.rs` smaller, with any tool you like, then send it:
 .venv/bin/dwindle mine --wallet <name> <job> smaller.rs
 ```
 
-The command runs the validator's own checks first and tells you if the entry would be refused, so nothing is spent on a losing entry. `setup.sh` installs four Rust toolchains and [bubblewrap](https://github.com/containers/bubblewrap), which keeps the programs away from your files and network.
+The command runs the validator's own checks first and tells you if the entry would be refused, so nothing is spent on a losing entry. `setup.sh` takes about a minute and installs four Rust toolchains and [bubblewrap](https://github.com/containers/bubblewrap), which keeps the programs away from your files and network.
 
 No wallet yet? The [bench](https://dwindle-subnet.vercel.app/bench) lets you cut a program in the browser and run it on the same compiler versions through [Compiler Explorer](https://godbolt.org).
 
