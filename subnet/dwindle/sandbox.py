@@ -35,7 +35,7 @@ def _command(version, workdir, flags):
         "--size", str(FILE_BYTES), "--tmpfs", "/tmp",
         "--ro-bind", str(workdir / "x.rs"), "/job/x.rs", "--chdir", "/tmp",
         "--setenv", "RUSTC_BOOTSTRAP", "1", "--setenv", "RUSTC_ICE", "0", "--setenv", "RUST_BACKTRACE", "0",
-        "/toolchain/bin/rustc", *flags, "--crate-name", "x", "--out-dir", "/tmp", "/job/x.rs",
+        "/toolchain/bin/rustc", *flags, "--error-format=json", "--crate-name", "x", "--out-dir", "/tmp", "/job/x.rs",
     ]
 
 

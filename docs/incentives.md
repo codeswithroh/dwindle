@@ -19,6 +19,7 @@ Size is counted in tokens after comments and spaces are removed.
 | --- | --- |
 | Send any tiny program that crashes the compiler | The crash must be at the same line, inside the same query |
 | Find another bug that hits the same line | The original crashes on some compiler versions and not on others. The entry must follow the same pattern on all four |
+| Type a fake crash report into the program, so the compiler prints it back | The checker asks the compiler for structured output, where program text stays quoted. Only the compiler's own panic line counts |
 | Break the program until it crashes on the way down | An entry may not add compile errors |
 | Copy another miner's entry from the chain | Entries are locked with a timelock until the round closes, and each one carries a hash of its owner's key |
 | Reserve a place early, then swap in a copied entry once the others open | The validator opens the exact bytes that were on chain when the round closed. Anything written later is ignored |

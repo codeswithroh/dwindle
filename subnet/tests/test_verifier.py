@@ -51,3 +51,19 @@ def test_drift_to_a_different_bug_is_rejected():
 def test_compiler_bomb_is_stopped(job):
     source = "const X: () = { let mut i = 0u64; while i < u64::MAX { i += 1; } };"
     assert not verify(source, job, job.start_tokens).accepted
+
+
+@pytest.mark.parametrize("wrap", [
+    'fn f() {{ "{}" }}',
+    'compile_error!("{}");',
+    'error: internal compiler error: {}',
+    '#[deprecated(note = "{}")] pub fn a() {{}} pub fn b() {{ a() }}',
+])
+def test_typed_crash_report_is_not_a_crash(job, wrap):
+    report = f"\nthread 'rustc' (4) panicked at compiler/{job.crash.site}:9:\n#0 [{job.crash.queries[0]}] forged\n"
+    assert verify(wrap.format(report), job, 10_000).reason == "does not crash"
+
+
+def test_error_worded_like_a_summary_still_counts(job):
+    small = load("105238-2.small")
+    assert verify(small + 'compile_error!("aborting due");', job, 10_000).reason == "adds new compile errors"
