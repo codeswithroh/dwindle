@@ -1,0 +1,45 @@
+name: Settle a round
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */3 * * *"
+
+concurrency: settle
+
+permissions:
+  contents: write
+
+jobs:
+  settle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ledger
+          path: ledger
+      - uses: actions/cache@v4
+        with:
+          path: ~/.rustup/toolchains
+          key: rust-${{ hashFiles('subnet/setup.sh') }}
+      - run: subnet/setup.sh
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Settle and set weights
+        env:
+          VALIDATOR_HOTKEY: ${{ secrets.VALIDATOR_HOTKEY }}
+          VALIDATOR_COLDKEYPUB: ${{ secrets.VALIDATOR_COLDKEYPUB }}
+        run: |
+          mkdir -p ~/.bittensor/wallets/validator/hotkeys
+          printf '%s' "$VALIDATOR_HOTKEY" > ~/.bittensor/wallets/validator/hotkeys/default
+          printf '%s' "$VALIDATOR_COLDKEYPUB" > ~/.bittensor/wallets/validator/coldkeypub.txt
+          subnet/.venv/bin/dwindle --ledger ledger/ledger.json validate --wallet validator --rounds 1
+      - name: Publish the ledger
+        working-directory: ledger
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger.json
+          git commit -m "Settle round"
+          git push

@@ -1,13 +1,24 @@
 from pathlib import Path
+from urllib.request import urlopen
 import json
 
 from .models import Job
 
+FETCH_SECONDS = 20
+
 
 class Ledger:
-    def __init__(self, path):
+    def __init__(self, path, data=None):
         self.path = Path(path)
-        self.data = json.loads(self.path.read_text()) if self.path.exists() else {"best": {}, "rounds": []}
+        self.data = data or (json.loads(self.path.read_text()) if self.path.exists() else {"best": {}, "rounds": []})
+
+    @classmethod
+    def fetch(cls, url, path):
+        with urlopen(url, timeout=FETCH_SECONDS) as response:
+            return cls(path, json.loads(response.read()))
+
+    def describe(self, **facts):
+        self.data.update(facts)
 
     def best_tokens(self, job):
         best = self.data["best"].get(job.id)

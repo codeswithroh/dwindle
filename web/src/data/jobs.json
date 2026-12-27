@@ -1,0 +1,666 @@
+[
+ {
+  "id": "1bc29151816e891d",
+  "source": "#![allow(incomplete_features)]\n#![feature(generic_const_exprs)]\ntrait Ret {\n    type R;\n}\nstruct Cond<const PRED: bool, U, V>(std::marker::PhantomData<U>, std::marker::PhantomData<V>);\nimpl<U, V> Ret for Cond<true, U, V> {\n    type R = U;\n}\nimpl<U, V> Ret for Cond<false, U, V> {\n    type R = V;\n}\nstruct RobinHashTable<\n    const MAX_LENGTH: usize,\n    CellIdx = <Cond<{ MAX_LENGTH < 65535 }, u16, u32> as Ret>::R,\n> {\n    _idx: CellIdx,\n}\nimpl<CellIdx> RobinHashTable<MAX_LENGTH, CellIdx> {\n    fn new() -> Self {\n        Self {\n            _idx: CellIdx { MAX_LENGTH },\n        }\n    }\n}\nimpl<CellIdx> HashMapBase<CellIdx> {\n    fn new() -> Self {\n        Self {\n            _idx: CellIdx { 0 },\n        }\n    }\n}\nimpl<CellIdx> HashMapBase<CellIdx> for RobinHashTable<MAX_LENGTH, CellIdx> {\n    fn hash<H: Hash + Hasher>(&self,\n    ) -> H {\n        self._idx.hash()\n    }\n    fn eq(&self, other: &Self) -> bool {\n        self._idx.eq(other._idx)\n    }\n}\nimpl<CellIdx> HashMapBase<CellIdx> for RobinHashTable<MAX_LENGTH, CellIdx> {\n    fn hash<H: Hash + Hasher>(&self, other: &Self) -> H {\n        self._idx.hash(other._idx)\n    }\n    fn eq(&self, other: &Self) -> bool {\n        self._idx.eq(other._idx)\n    }\n}\n#[test]\nfn test_size_of_robin_hash_table() {\n    use std::mem::size_of;\n    println!(\"{}\", size_of::<RobinHashTable<1024>>());\n    println!(\"{}\", size_of::<RobinHashTable<65536>>());\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:803",
+   "queries": [
+    "type_of"
+   ],
+   "errors": 14
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 387,
+  "baseline_tokens": 65,
+  "baseline_source": "\n#![feature(generic_const_exprs)]\ntrait Ret {\n    type R;\n}\nstruct Cond<const PRED: bool, U, V>;\n\n\nstruct RobinHashTable<\n    const MAX_LENGTH: usize,\n    CellIdx = <Cond<{  }, u16, > as Ret>::R,\n> {\n    ,\n}\nimpl RobinHashTable {\n    \n}\n\n\n\n\nfn test_size_of_robin_hash_table {\n    \n    \n    \n}\n",
+  "origin": "116519"
+ },
+ {
+  "id": "6b7364feb9771eda",
+  "source": "#![feature(generic_const_exprs)]\n#[derive(Default)]\npub struct GenId<const IDX: usize>;\npub trait IndexTrait: Default {\n    const IDX: usize;\n}\npub trait ToplogyIndex {\n    type Idx: IndexTrait;\n}\n#[derive(Default)]\npub struct Expression<T: ToplogyIndex> {\n    pub data: T,\n}\nfn i<T: ToplogyIndex, const IDX0: usize, const IDX1: usize>(s: Expression<T>) ->\n    Expression<GenId<{ IDX0 | IDX1 }>>\nwhere\n    GenId<{ IDX0 | IDX1 }>: ToplogyIndex,\n{\n    Expression::default()\n}\npub fn sum<In: ToplogyIndex>(s: Expression<In>) -> Expression<In>\nwhere\n    [(); In::Idx::IDX]:,\n{\n    s\n}\nfn param_position<In: ToplogyIndex>(s: Expression<In>)\nwhere\n    GenId<{ 1 | 2 }>: ToplogyIndex,\n{\n    sum(i::<_, 1, 2>(s));\n}\nfn main() {}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_middle/src/ty/normalize_erasing_regions.rs:206",
+   "queries": [
+    "resolve_instance_raw"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_middle/src/ty/normalize_erasing_regions.rs",
+   "rustc_middle/src/ty/normalize_erasing_regions.rs",
+   "rustc_middle/src/ty/normalize_erasing_regions.rs",
+   "rustc_middle/src/ty/normalize_erasing_regions.rs"
+  ],
+  "start_tokens": 213,
+  "baseline_tokens": 107,
+  "baseline_source": "#![feature(generic_const_exprs)]\nstruct GenId<const IDX : usize>;\ntrait IndexTrait { const IDX : usize; }\ntrait ToplogyIndex { type Idx : IndexTrait; }\nstruct Expression<T>{data : T} fn sum<In : ToplogyIndex>(s\n                                                         : Expression<In>)\n    -> Expression<In> where[(); In::Idx::IDX]\n    : {s} fn param_position(s\n                            : Expression<()>) where GenId<{1 | 2}> : {\n  sum(s)\n}\n",
+  "origin": "138156"
+ },
+ {
+  "id": "dee7762ef92a0a0f",
+  "source": "#![allow(incomplete_features)]\n#![feature(generic_const_exprs)]\ntrait Ret {\n    type R;\n}\nstruct Cond<const PRED: bool, U, V>(std::marker::PhantomData<U>, std::marker::PhantomData<V>);\nimpl<U, V> Ret for Cond<true, U, V> {\n    type R = U;\n}\nimpl<U, V> Ret for Cond<false, U, V> {\n    type R = V;\n}\nstruct RobinHashTable<const MAX_LENGTH: usize, CellIdx = Cond<{ MAX_LENGTH < 65535 }, u16, u32>>\nwhere\n    CellIdx: Ret,\n{\n    _idx: CellIdx::R,\n}\nfn main() {\n    use std::mem::size_of;\n    println!(\"{}\", size_of::<RobinHashTable<1024>>());\n    println!(\"{}\", size_of::<RobinHashTable<65536>>());\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:803",
+   "queries": [
+    "typeck_root"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 184,
+  "baseline_tokens": 79,
+  "baseline_source": "#![feature(generic_const_exprs)]\nstruct Cond<const PRED : bool, U, V>(std::marker::PhantomData<U>,\n                                     std::marker::PhantomData<V>);\nstruct RobinHashTable<const MAX_LENGTH : usize, CellIdx = Cond<{}, u16, u32>>{\n  _idx :\n      CellIdx\n} fn main() {\n  size_of::<RobinHashTable<4>>\n}\n",
+  "origin": "105238-1"
+ },
+ {
+  "id": "b912bfe5f5a172c0",
+  "source": "#![allow(incomplete_features)]\n#![feature(generic_const_exprs)]\ntrait Ret {\n    type R;\n}\nstruct Cond<const PRED: bool, U, V>(std::marker::PhantomData<U>, std::marker::PhantomData<V>);\nimpl<U, V> Ret for Cond<true, U, V> {\n    type R = U;\n}\nimpl<U, V> Ret for Cond<false, U, V> {\n    type R = V;\n}\nstruct RobinHashTable<\n    const MAX_LENGTH: usize,\n    CellIdx = <Cond<{ MAX_LENGTH < 65535 }, u16, u32> as Ret>::R,\n> {\n    _idx: CellIdx,\n}\nfn main() {\n    use std::mem::size_of;\n    println!(\"{}\", size_of::<RobinHashTable<1024>>());\n    println!(\"{}\", size_of::<RobinHashTable<65536>>());\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:803",
+   "queries": [
+    "typeck_root"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 184,
+  "baseline_tokens": 92,
+  "baseline_source": "#![feature(generic_const_exprs)]\ntrait Ret { type R; }\nstruct Cond<const PRED : bool, U, V>(std::marker::PhantomData<U>,\n                                     std::marker::PhantomData<V>);\nstruct RobinHashTable<const MAX_LENGTH : usize,\n                      CellIdx = <Cond<{}, u16, u32> as Ret>::R>{\n  _idx :\n      CellIdx\n} fn main() {\n  size_of::<RobinHashTable<4>>\n}\n",
+  "origin": "105238-2"
+ },
+ {
+  "id": "80e4c6fc1685f28b",
+  "source": "#![allow(non_camel_case_types)]\n#![feature(generic_const_exprs)]\n#![feature(specialization)]\nconst DEFAULT_SMALL_VEC_INLINE_CAPACITY: usize = std::mem::size_of::<usize>() * 8;\npub const fn tiny_vec_cap<T>() -> usize {\n    return (DEFAULT_SMALL_VEC_INLINE_CAPACITY - 1) / std::mem::size_of::<T>()\n}\npub struct TinyVec<T, const N: usize = {tiny_vec_cap::<T>()}>\n    where [\n       ();\n       (N * std::mem::size_of::<T>())\n       - std::mem::size_of::<std::ptr::NonNull<T>>()\n       - std::mem::size_of::<isize>()\n    ]: ,\n{\n    data: isize //TinyVecData<T, N>,\n}\npub fn main() {\n    let t = TinyVec::<u8>::new();\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:845",
+   "queries": [
+    "typeck_root"
+   ],
+   "errors": 1
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 174,
+  "baseline_tokens": 55,
+  "baseline_source": "#![feature(generic_const_exprs)]\nstruct TinyVec<T, const N : usize = {}>\n    where[(); size_of::<std::ptr::NonNull<T>>()] :;\nfn main() { TinyVec::<u8>; }\n",
+  "origin": "118952"
+ },
+ {
+  "id": "9d1b8be9faad8e51",
+  "source": "#![feature(unsize, dispatch_from_dyn, arbitrary_self_types)]\nuse std::marker::Unsize;\nuse std::ops::{Deref, DispatchFromDyn};\n#[repr(align(16))]\npub struct MyPointer<T: ?Sized>(*const T);\nimpl<T: ?Sized + Unsize<U>, U: ?Sized> DispatchFromDyn<MyPointer<U>> for MyPointer<T> {}\nimpl<T: ?Sized> Deref for MyPointer<T> {\n    type Target = T;\n    fn deref(&self) -> &T {\n        unimplemented!()\n    }\n}\npub trait Trait {\n    fn foo(self: MyPointer<Self>) {}\n}\npub fn user() -> *const () {\n    <dyn Trait>::foo as *const ()\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "-Copt-level=0",
+   "-Cdebuginfo=2",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_ty_utils/src/abi.rs:708",
+   "queries": [
+    "fn_abi_of_instance_no_deduced_attrs"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_ty_utils/src/abi.rs",
+   "rustc_ty_utils/src/abi.rs",
+   "rustc_ty_utils/src/abi.rs",
+   "rustc_ty_utils/src/abi.rs"
+  ],
+  "start_tokens": 161,
+  "baseline_tokens": 158,
+  "baseline_source": "#![feature(unsize, dispatch_from_dyn, arbitrary_self_types)]\nuse std::marker::Unsize;\nuse std::ops::{Deref, DispatchFromDyn};\n#[repr(align(16))]\nstruct MyPointer < T : ? Sized > (*const T);\nimpl < T :             ? Sized + Unsize<U>,\n           U : ? Sized > DispatchFromDyn<MyPointer<U>> for MyPointer<T> {}\nimpl < T :     ? Sized > Deref for MyPointer<T> {\n  type Target = T;\n  fn deref(&self) -> &T { unimplemented !() }\n}\ntrait Trait { fn foo(self : MyPointer<Self>); }\npub fn user() -> *const() { <dyn Trait>::foo as *const() }\n",
+  "origin": "138564"
+ },
+ {
+  "id": "296a0b777e8afefb",
+  "source": "#![feature(adt_const_params)]\n#![feature(generic_const_exprs)]\nuse core::marker::ConstParamTy;\n#[derive(PartialEq, Copy, Clone, Eq, ConstParamTy)]\npub enum Foo {}\nimpl Foo {\n    pub const fn size(self) -> usize {\n        1\n    }\n}\npub struct Bar<const F: Foo, const SIZE: usize = { F.size() }>([u64; SIZE])\nwhere\n    [u64; SIZE]: Sized;\npub struct Quux<const F: Foo> {}\nimpl<const F: Foo> Quux<{ F }> {\n    pub unsafe fn nothing(&self, bar: &mut Bar<{ F }>) {}\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:845",
+   "queries": [
+    "check_well_formed"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 144,
+  "baseline_tokens": 97,
+  "baseline_source": "#![feature(adt_const_params)]\n#![feature(generic_const_exprs)]\nuse core::marker::ConstParamTy;\n#[derive(PartialEq, Eq, ConstParamTy)]\nenum Foo {} struct Bar<const F : Foo, const SIZE : usize = {}> where[u64;\n                                                                     SIZE] :;\nstruct Quux<const F : Foo>;\nimpl<const F : Foo> Quux<F> {\n  fn nothing(selfbar : Bar<{}>) {}\n}\n",
+  "origin": "117496"
+ },
+ {
+  "id": "64dfb891062e10f5",
+  "source": "#![crate_type = \"lib\"]\n#![feature(repr_simd, core_intrinsics)]\n#[allow(non_camel_case_types)]\n#[derive(Clone, Copy)]\n#[repr(simd)]\nstruct i32x3([i32; 3]);\nconst _: () = { assert!(size_of::<i32x3>() == 16) };\n#[inline(always)]\nfn to_array3(a: i32x3) -> [i32; 3] {\n    a.0\n}\n#[no_mangle]\npub fn simd_add_self_then_return_array_packed(a: i32x3) -> [i32; 3] {\n    let b = unsafe { core::intrinsics::simd::simd_add(a, a) };\n    to_array3(b)\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "-Copt-level=3",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_mir_transform/src/validate.rs:81",
+   "queries": [
+    "optimized_mir"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_mir_transform/src/validate.rs",
+   "rustc_codegen_ssa/src/mir/operand.rs",
+   "rustc_mir_transform/src/validate.rs",
+   "rustc_mir_transform/src/validate.rs"
+  ],
+  "start_tokens": 140,
+  "baseline_tokens": 140,
+  "baseline_source": "#![crate_type = \"lib\"]\n#![feature(repr_simd, core_intrinsics)]\n#[allow(non_camel_case_types)]\n#[derive(Clone, Copy)]\n#[repr(simd)]\nstruct i32x3([i32; 3]);\nconst _: () = { assert!(size_of::<i32x3>() == 16) };\n#[inline(always)]\nfn to_array3(a: i32x3) -> [i32; 3] {\n    a.0\n}\n#[no_mangle]\npub fn simd_add_self_then_return_array_packed(a: i32x3) -> [i32; 3] {\n    let b = unsafe { core::intrinsics::simd::simd_add(a, a) };\n    to_array3(b)\n}\n",
+  "origin": "project-to-simd-array-field"
+ },
+ {
+  "id": "7ba12d3e134f8532",
+  "source": "#![feature(generic_const_exprs)]\nfn foo<const L: usize>(_a: [u8; L], _b: [u8; L]) -> [u8; L + 1] {\n    [0_u8; L + 1]\n}\nfn main() {\n    let baz = [[0_u8; 1]; 8];\n    let _: [u8; 4] = foo(foo(foo(baz[0], baz[1]), foo(baz[2], baz[3])), foo(foo(baz[4], baz[5]), foo(baz[6], baz[7])));\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_trait_selection/src/traits/const_evaluatable.rs:68",
+   "queries": [
+    "typeck_root"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_trait_selection/src/traits/const_evaluatable.rs",
+   "rustc_middle/src/mir/consts.rs",
+   "rustc_middle/src/mir/consts.rs",
+   "rustc_trait_selection/src/traits/const_evaluatable.rs"
+  ],
+  "start_tokens": 139,
+  "baseline_tokens": 83,
+  "baseline_source": "#![feature(generic_const_exprs)]\nfn foo<const L : usize>(_a\n                        : [u8; L], _b\n                        : [u8; L]) -> [u8; L + 1] { [0; L + 1] } fn main() {\n  foo(foo(foo([], []), foo([], [])), foo())\n}\n",
+  "origin": "110378"
+ },
+ {
+  "id": "78d559ab483148d8",
+  "source": "#![feature(non_lifetime_binders)]\ntrait A {\n    type GAT<T>: A;\n    fn foo<T>(self, t: T) -> Self::GAT<T>\n    where\n        Self: Sized;\n}\ntrait B: A where\n    for<T> Self::GAT<T>: B,\n{\n    fn bar<T>(self) -> Self::GAT<T>\n    where\n        Self: Sized;\n    fn baz<T>(self, t: T) -> Self::GAT<T>\n    where\n        Self: Sized,\n    {\n        self.foo(t).bar()\n    }\n}\nfn main() {}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_middle/src/ty/fold.rs:91",
+   "queries": [
+    "typeck_root"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_middle/src/ty/fold.rs",
+   "rustc_middle/src/ty/fold.rs",
+   "rustc_middle/src/ty/fold.rs",
+   "rustc_middle/src/ty/fold.rs"
+  ],
+  "start_tokens": 126,
+  "baseline_tokens": 85,
+  "baseline_source": "#![feature(non_lifetime_binders)]\ntrait A {\n  type GAT<T>;\n  fn foo<T>(self, t : T)->Self::GAT<T>;\n}\n                         trait B: A where     for<T> Self::GAT<T>: B{\n                           fn bar<T>(self, t : T) where Self : Sized {\n                             self.foo(t).bar()\n                           }\n                         }\n",
+  "origin": "150403"
+ },
+ {
+  "id": "6f242cc7db6e386e",
+  "source": "#![feature(generic_const_exprs)]\npub const CONST: usize = 64;\npub trait Tr<const S: usize = CONST>: Foo<A<S>> {}\nstruct St ();\nstruct A<const S: usize> ([u8; S]);\npub trait Foo<T> {\n    fn foo(_: T);\n}\nimpl<const S: usize> Foo<A<S>> for St {\n    fn foo(_: A<S>) {\n        todo!()\n    }\n}\npub trait FooBar {\n    type Tr: Tr;\n}\npub fn main() {}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:845",
+   "queries": [
+    "check_well_formed"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 125,
+  "baseline_tokens": 56,
+  "baseline_source": "#![feature(generic_const_exprs)]\nconst CONST : usize = 4;\ntrait Tr<const S : usize = CONST> : Foo<A<S>> {}\nstruct A<const S : usize>;\ntrait Foo<T> { type Tr : Tr; }\n",
+  "origin": "93182"
+ },
+ {
+  "id": "05ea781a8a7fea1b",
+  "source": "#![feature(type_alias_impl_trait)]\nuse std::marker::PhantomData;\ntrait Project1 {\n    type Assoc1;\n}\nimpl<T> Project1 for T {\n    type Assoc1 = ();\n}\ntrait Project2 {\n    type Assoc2;\n}\nimpl<T: Project1<Assoc1 = ()>> Project2 for PhantomData<T> {\n    type Assoc2 = ();\n}\ntype Alias<T> = impl Project2;\n#[define_opaque(Alias)]\nfn constrain<T>() -> Alias<T> {\n    PhantomData::<T>\n}\nstruct AdtConstructor<T: Project1>(<Alias<T> as Project2>::Assoc2);\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type=lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_middle/src/ty/normalize_erasing_regions.rs:206",
+   "queries": [
+    "mir_for_ctfe"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_middle/src/ty/normalize_erasing_regions.rs",
+   "rustc_middle/src/ty/normalize_erasing_regions.rs",
+   "rustc_middle/src/ty/normalize_erasing_regions.rs",
+   "rustc_middle/src/ty/normalize_erasing_regions.rs"
+  ],
+  "start_tokens": 125,
+  "baseline_tokens": 125,
+  "baseline_source": "#![feature(type_alias_impl_trait)]\nuse std::marker::PhantomData;\ntrait Project1 {\n    type Assoc1;\n}\nimpl<T> Project1 for T {\n    type Assoc1 = ();\n}\ntrait Project2 {\n    type Assoc2;\n}\nimpl<T: Project1<Assoc1 = ()>> Project2 for PhantomData<T> {\n    type Assoc2 = ();\n}\ntype Alias<T> = impl Project2;\n#[define_opaque(Alias)]\nfn constrain<T>() -> Alias<T> {\n    PhantomData::<T>\n}\nstruct AdtConstructor<T: Project1>(<Alias<T> as Project2>::Assoc2);\n",
+  "origin": "137049"
+ },
+ {
+  "id": "43e4c911b0f6a264",
+  "source": "#![feature(generic_const_exprs)]\nuse core::marker::PhantomData;\npub const DEFAULT_MAX_INPUT_LEN: usize = 256;\npub trait FooTrait {}\npub struct Foo<const MAX_INPUT_LEN: usize>;\nimpl<const MAX_INPUT_LEN: usize> FooTrait for Foo<MAX_INPUT_LEN> {}\npub struct Bar<\n    const MAX_INPUT_LEN: usize = DEFAULT_MAX_INPUT_LEN,\n    PB = Foo<MAX_INPUT_LEN>,\n>\nwhere\n    PB: FooTrait,\n{\n    _pb: PhantomData<PB>,\n}\nimpl<const MAX_INPUT_LEN: usize, PB> Bar<MAX_INPUT_LEN, PB>\nwhere\n    PB: FooTrait,\n{\n    pub fn new() -> Self {\n        Self {\n            _pb: PhantomData,\n        }\n    }\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:660",
+   "queries": [
+    "check_well_formed"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 124,
+  "baseline_tokens": 46,
+  "baseline_source": "#![feature(generic_const_exprs)]\nconst DEFAULT_MAX_INPUT_LEN : usize = 6;\nstruct Foo<const MAX_INPUT_LEN : usize>;\nstruct Bar<const MAX_INPUT_LEN : usize = DEFAULT_MAX_INPUT_LEN,\n           PB = Foo<MAX_INPUT_LEN>> {\n  _pb : PB\n}\n",
+  "origin": "114212"
+ },
+ {
+  "id": "90911f8bfe6c5435",
+  "source": "#![feature(custom_mir, core_intrinsics)]\nextern crate core;\nuse core::intrinsics::mir::*;\npub enum E {\n    V0 { fld0: &'static u64 },\n}\n#[custom_mir(dialect = \"runtime\", phase = \"initial\")]\npub fn fn0() {\n    mir! {\n    let e: E;\n    let n: u64;\n    {\n        n = 0;\n        place!(Field::<&u64>(Variant(e, 0), 0)) = &n;\n        Return()\n    }\n    }\n}\npub fn main() {\n    fn0();\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "-Zvalidate-mir",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_mir_transform/src/validate.rs:93",
+   "queries": [
+    "mir_drops_elaborated_and_const_checked"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_mir_transform/src/validate.rs",
+   "rustc_mir_transform/src/validate.rs",
+   "rustc_mir_transform/src/validate.rs",
+   "rustc_mir_transform/src/validate.rs"
+  ],
+  "start_tokens": 115,
+  "baseline_tokens": 84,
+  "baseline_source": "#![feature(custom_mir, core_intrinsics)]\nuse core::intrinsics::mir::*;\nenum E {\n  V0{fld0 : &'static u64 }}\n#[custom_mir(dialect = \"runtime\")]\n     fn fn0(){mir !{let e : E; let n : u64;\n                    {place !(Field(Variant(e, 0), 0)) = &n; Return()}\n}\n}\n",
+  "origin": "119940"
+ },
+ {
+  "id": "8f58cbc6e33c0805",
+  "source": "#![feature(generic_const_exprs)]\nuse std::marker::PhantomData;\ntrait Arch {\n    const CHANNEL_COUNT: usize = 2;\n}\nstruct Channel<const N: usize> {\n    r: [u8; N],\n}\nstruct Dram<A: Arch, S = Channel<{ A::CHANNEL_COUNT }>> {\n    a: PhantomData<A>,\n    s: PhantomData<S>,\n}\nstruct C<A: Arch>\nwhere\n    Channel<{ A::CHANNEL_COUNT }, u8>: Sized,\n{\n    b: Dram<A>,\n}\nfn main() {}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:803",
+   "queries": [
+    "type_of"
+   ],
+   "errors": 1
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 114,
+  "baseline_tokens": 57,
+  "baseline_source": "#![feature(generic_const_exprs)]\n\n\nstruct Channel<const N: usize> {\n    r: [u8; N],\n}\nstruct Dram<A, S = Channel<{  }>> {\n    ,\n    ,\n}\nstruct C<A>\n\n{\n    b: Dram<A>,\n}\n\n",
+  "origin": "121963"
+ },
+ {
+  "id": "1ef07c6acdaeb1ec",
+  "source": "use std::ops::Add;\npub fn foo<T>(slf: *const T)\nwhere\n    *const T: Add,\n{\n    slf + slf;\n}\npub fn foo2<T>(slf: *const T)\nwhere\n    *const T: Add<u8>,\n{\n    slf + 1_u8;\n}\npub trait TimesTwo\n   where *const Self: Add<*const Self>,\n{\n   extern \"C\" fn t2_ptr(slf: *const Self)\n   -> <*const Self as Add<*const Self>>::Output {\n       slf + slf\n   }\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_middle/src/mir/statement.rs:927",
+   "queries": [
+    "mir_borrowck"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_middle/src/mir/statement.rs",
+   "rustc_middle/src/mir/statement.rs",
+   "rustc_middle/src/mir/statement.rs",
+   "rustc_middle/src/mir/statement.rs"
+  ],
+  "start_tokens": 110,
+  "baseline_tokens": 34,
+  "baseline_source": "use std::ops::Add;\nfn foo2<T>(slf : *const T) where *const T : Add<u8> { slf + 1; }\n",
+  "origin": "134587"
+ },
+ {
+  "id": "265b2279064248d2",
+  "source": "#![feature(generic_const_exprs)]\n#![allow(incomplete_features)]\ntrait Owner {\n    type T<const N: u16>;\n}\nimpl Owner for () {\n    type T<const N: u32> = U32<{ N + 1 }>\n    where\n        U32<{ N + 1 }>:;\n}\nstruct U32<const N: u32>;\nfn take1(_: impl Owner<T<1> = U32<1>>) {}\nfn main() {\n    take1(());\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_const_eval/src/interpret/operand.rs:344",
+   "queries": [
+    "eval_to_allocation_raw"
+   ],
+   "errors": 1
+  },
+  "pattern": [
+   "rustc_const_eval/src/interpret/operand.rs",
+   "-",
+   "-",
+   "-"
+  ],
+  "start_tokens": 106,
+  "baseline_tokens": 91,
+  "baseline_source": "#![feature(generic_const_exprs)]\ntrait Owner { type T<const N : u16>; }\nimpl Owner for () { type T<const N : u32> = U32<{N + 1}> where U32<{N + 1}> :; }\nstruct U32<const N : u32>;\nfn take1(_ : impl Owner<T<1> = U32<1>>) { take1(()) }\n",
+  "origin": "118778"
+ },
+ {
+  "id": "c1c6198da20b2d48",
+  "source": "#![feature(generic_const_exprs)]\nconst fn t<const N: usize>() -> u8 {\n    N as u8\n}\n#[repr(u8)]\nenum T<const N: u8 = { T::<0>::A as u8 + T::<0>::B as u8 }>\nwhere\n    [(); N as usize]:,\n    T: ?Sized,\n{\n    A,\n}\nfn main() {\n    A = t::<N>() as u8,\n    B,\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_type_ir/src/binder.rs:660",
+   "queries": [
+    "check_well_formed"
+   ],
+   "errors": 2
+  },
+  "pattern": [
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs",
+   "rustc_type_ir/src/binder.rs"
+  ],
+  "start_tokens": 103,
+  "baseline_tokens": 28,
+  "baseline_source": "#![feature(generic_const_exprs)]\nenum T<const N : u8 = {}> where[(); usize] :;\n",
+  "origin": "116554"
+ },
+ {
+  "id": "b8713ba960e30e4e",
+  "source": "trait Foo {\n    type V;\n}\ntrait Callback<T: Foo>: Fn(&T, &T::V) {}\nstruct Bar<T: Foo + ?Sized> {\n    callback: Box<dyn Callback<T>>,\n}\nimpl<T: Foo> Bar<dyn Callback<T>> {\n    fn event(&self) {\n        (self.callback)(any(), any());\n    }\n}\nfn any() {}\nfn main() {}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "-Znext-solver",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_next_trait_solver/src/solve/assembly/structural_traits.rs:1029",
+   "queries": [
+    "typeck_root"
+   ],
+   "errors": 3
+  },
+  "pattern": [
+   "rustc_next_trait_solver/src/solve/assembly/structural_traits.rs",
+   "rustc_next_trait_solver/src/solve/assembly/structural_traits.rs",
+   "rustc_next_trait_solver/src/solve/assembly/structural_traits.rs",
+   "rustc_next_trait_solver/src/solve/assembly/structural_traits.rs"
+  ],
+  "start_tokens": 101,
+  "baseline_tokens": 83,
+  "baseline_source": "trait Foo {\n    type V;\n}\ntrait Callback<T: Foo>: Fn(&T, &T::V) {}\nstruct Bar<T: Foo + > {\n    callback: Box<dyn Callback<T>>,\n}\nimpl<T: Foo> Bar<dyn Callback<T>> {\n    fn event(&self) {\n        (self.callback)((), );\n    }\n}\n\n\n",
+  "origin": "155761-1"
+ },
+ {
+  "id": "5d96c6870a8f3dfc",
+  "source": "#![feature(reborrow)]\nuse std::marker::{CoerceShared, PhantomData, Reborrow};\nstruct CustomMarker<'a>(PhantomData<&'a ()>);\nstruct CustomMarkerRef<'a>(PhantomData<(Debug, Clone, Copy)>);\nimpl<'a> Reborrow for CustomMarker<'a> {}\nimpl<'a> CoerceShared<CustomMarkerRef<'a>> for CustomMarker<'a> {}\nfn method<'a>(_a: CustomMarkerRef<'a>) -> 'a () {\n    &()\n}\nfn main() {\n    let a = CustomMarker(PhantomData);\n    let b = method(a);\n}\n",
+  "flags": [
+   "--edition",
+   "2024",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_borrowck/src/type_check/mod.rs:2638",
+   "queries": [
+    "mir_borrowck"
+   ],
+   "errors": 5
+  },
+  "pattern": [
+   "rustc_borrowck/src/type_check/mod.rs",
+   "-",
+   "-",
+   "rustc_borrowck/src/type_check/mod.rs"
+  ],
+  "start_tokens": 128,
+  "baseline_tokens": 84,
+  "baseline_source": "#![feature(reborrow)]\nuse std::marker::{CoerceShared PhantomData};\n                         struct CustomMarker<'a>(PhantomData<&'a ()>);\n                         struct CustomMarkerRef<'a>(PhantomData<()>);\nimpl<'a> CoerceShared<CustomMarkerRef<'a>>  CustomMarker<'a> {       }\n                         fn method(_a: CustomMarkerRef) {                           let a = CustomMarker(PhantomData);                           method(a)                         }\n",
+  "origin": "malformed-marker-coerce-shared-issue-156309"
+ }
+]

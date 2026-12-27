@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from .ledger import Ledger, load_jobs
+from .ledger import load_jobs
 from .rounds import open_reveals
 from .scoring import settle_job, weights
 
@@ -22,18 +22,23 @@ def settle(jobs, ledger, submissions):
     return awards, results
 
 
-async def run(chain, wallet, schedule, jobs_file, ledger_file, burn_uid, rounds=None):
-    ledger, done = Ledger(ledger_file), 0
+async def settle_round(chain, wallet, round_, jobs, ledger, burn_uid):
+    await chain.wait(round_.closes)
+    uids = await chain.uids()
+    sealed = await chain.sealed_blocks(uids, round_.closes)
+    await chain.wait(round_.settles)
+    submissions, refused = open_reveals(round_, await chain.reveals(sealed))
+    awards, results = await asyncio.to_thread(settle, jobs, ledger, submissions)
+    ledger.record(round_, awards, refused, results)
+    await chain.set_weights(wallet, weights(awards, uids, burn_uid))
+    log.info("round %s settled: %s awards, %s refused", round_.index, len(awards), len(refused))
+
+
+async def run(chain, wallet, schedule, jobs_file, ledger, burn_uid, rounds=None):
+    done = 0
     while rounds is None or done < rounds:
         round_ = schedule.at(await chain.block())
-        await chain.wait(round_.closes)
-        uids = await chain.uids()
-        sealed = await chain.sealed_blocks(uids, round_.closes)
-        await chain.wait(round_.settles)
-        jobs = load_jobs(jobs_file)
-        submissions, refused = open_reveals(round_, await chain.reveals(sealed))
-        awards, results = await asyncio.to_thread(settle, jobs, ledger, submissions)
-        ledger.record(round_, awards, refused, results)
-        await chain.set_weights(wallet, weights(awards, uids, burn_uid))
-        log.info("round %s settled: %s awards, %s refused", round_.index, len(awards), len(refused))
+        if ledger.settled(round_.index):
+            round_ = schedule.number(round_.index + 1)
+        await settle_round(chain, wallet, round_, load_jobs(jobs_file), ledger, burn_uid)
         done += 1

@@ -1,11 +1,12 @@
 from math import log2
 
 from .lexer import LexError, count
-from .models import Award
+from .models import Award, Verdict
 from .verifier import verify
 
 FULL_BUDGET_HALVINGS = 2.0
 WEIGHT_SCALE = 65_535
+BEATEN = "beaten by a smaller or earlier entry"
 
 
 def _ranked(submissions):
@@ -19,14 +20,16 @@ def _ranked(submissions):
 
 
 def settle_job(job, submissions, best_tokens, check=verify):
-    verdicts = {}
+    award, verdicts = None, {}
     for tokens, _, entry in _ranked(submissions):
+        if award:
+            verdicts.setdefault(entry.miner, Verdict(False, BEATEN, tokens))
+            continue
         verdict = check(entry.source, job, best_tokens)
         verdicts[entry.miner] = verdict
         if verdict.accepted:
-            gain = log2(best_tokens / tokens)
-            return Award(job.id, entry.miner, best_tokens, tokens, gain, entry.source), verdicts
-    return None, verdicts
+            award = Award(job.id, entry.miner, best_tokens, tokens, log2(best_tokens / tokens), entry.source)
+    return award, verdicts
 
 
 def weights(awards, uid_of, burn_uid):
