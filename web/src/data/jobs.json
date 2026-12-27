@@ -761,5 +761,275 @@
   "baseline_tokens": 373,
   "baseline_source": "struct Wrap<T>(T);\ntrait Id { type Out; }\n                 impl<T> Id for T {                   type Out = u16;               }\n                 trait Probe {}\n                 impl<'c> Probe for &'c Wrap<for<'a> fn(<&'a &'c u64 as Id>::Out)> {}\ntrait Indirect {}\nimpl<P: Probe> Indirect for P {}\ntrait Mark {}\nimpl Mark for fn(u16) {}\ntrait Select { type Assoc; }\nimpl<X> Select for X\nwhere\n    for<'d> &'d Wrap<X>: Indirect,\n{\n  type Assoc = usize;\n}\nimpl<Z: Mark> Select for Z {\n    type Assoc = &'static i32;\n                 }\n                 trait Same<U> {\n  fn convert(x : Self ::Assoc)->U ::Assoc where Self : Select, U : Select;\n}\n                 impl<T> Same<T> for T {\n                   fn convert(x\n                              : <T as Select>::Assoc)\n                       -> <T as Select>::Assoc where Self : Select {\n                     x\n                   }\n                 }\n                 fn put<T>(x: usize) -> <T as Select>::Assoc where     for<'a> &'a Wrap<T>: Indirect{\n                     x }\n                 fn get<T>(x: <T as Select>::Assoc) -> &'static i32\nwhere\n    T: Mark,\n{\n    x\n}\nfn put_get<T, U>(x: usize) -> &'static i32 where     for<'a> &'a Wrap<T>: Indirect,     U: Mark,     T: Same<U>{\n                     <T  <>>::convert(put(x))\n                 }\n                 fn foo<T, U>(x\n                              : usize) -> &'static i32 {put_get(x)} fn main() {\n                   foo::<(), ()>(1);\n                 }\n",
   "origin": "161404"
+ },
+ {
+  "id": "75f6258b29075808",
+  "source": "template<typename A, typename B> struct check_derived_from { \n  static A a; \n  static constexpr B *p = &a;  \n  int ar[p-p+1]; \n}; \nstruct W {\n  check_derived_from<W, int> cdf;\n};\nstruct X : W\n{\n  check_derived_from<X, W> cdf;\n};\nstruct A { };\nstruct B : A { };\nstruct C : B\n{\n  check_derived_from<C, B> cdf;\n};\nstruct D : C\n{\n  check_derived_from<D, C> cdf;\n};\nstruct E : D\n{\n  check_derived_from<E, D> cdf;\n};\nstruct F : E\n{\n  check_derived_from<F, E> cdf}; \nstruct Z : W\n{\n  check_derived_from<Z, W> cdf;\n};\n",
+  "flags": [
+   "-std=c++23"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::Sema::CheckCompleteVariableDeclaration",
+   "queries": [
+    "clang::Sema::AddInitializerToDecl"
+   ],
+   "errors": 2
+  },
+  "pattern": [
+   "clang::Sema::CheckCompleteVariableDeclaration",
+   "clang::Sema::CheckCompleteVariableDeclaration",
+   "clang::Sema::CheckCompleteVariableDeclaration",
+   "clang::Sema::CheckCompleteVariableDeclaration"
+  ],
+  "start_tokens": 150,
+  "baseline_tokens": 64,
+  "baseline_source": "template <typename A, typename B> struct check_derived_from {\n  static A a;\n  constexpr B *p = &a;\n  int ar[p - p];\n} struct B {\n};\nstruct C : B {\n  check_derived_from<C, B> f;\n};\nstruct D : C {\n  check_derived_from<D, C> cdf",
+  "origin": "llvm-117958"
+ },
+ {
+  "id": "958410ba247d1937",
+  "source": "template<typename Derived>\nstruct CRTPBase {\n  auto& self() { return static_cast<Derived&>(*this); }\n};\ntemplate<typename T = int>\nstruct Foo : CRTPBase<Foo<T>> {\n  int x() const { return 5; }\n  int callXByDefault(int val = self().x()) { return val; }\nprivate:\n  using CRTPBase<Foo<T>>::self;\n};\nint main() {\n  return Foo{}.callXByDefault();\n}\n",
+  "flags": [
+   "-std=c++20"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::CodeGen::CodeGenFunction::GetAddressOfBaseClass",
+   "queries": [
+    "clang::CodeGen::CodeGenFunction::EmitPointerWithAlignment"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::CodeGen::CodeGenFunction::GetAddressOfBaseClass",
+   "clang::CodeGen::CodeGenFunction::GetAddressOfBaseClass",
+   "clang::CodeGen::CodeGenFunction::GetAddressOfBaseClass",
+   "clang::CodeGen::CodeGenFunction::GetAddressOfBaseClass"
+  ],
+  "start_tokens": 105,
+  "baseline_tokens": 80,
+  "baseline_source": "template <typename Derived> struct CRTPBase {\n  auto self() { return Derived(); }\n};\ntemplate <typename = int> struct Foo : CRTPBase<Foo<>> {\n  int x();\n  void callXByDefault(int = self().x());\n  using CRTPBase<Foo>::self;\n};\nint main() { Foo{}.callXByDefault(); }\n",
+  "origin": "llvm-123471"
+ },
+ {
+  "id": "78e9ff9c81baf81e",
+  "source": "template<class T> concept IsOption = sizeof(T) >= 0;\nstruct group_base\n{\n  template<IsOption Opt, IsOption... Opts>\n  group_base(Opt&& opt, Opts&&... opts)\n  {\n  }\n};\ntemplate<class Record>\nstruct group : group_base\n{\n  using group_base::group_base;\n};\ntemplate<IsOption Opt, IsOption... Opts>\ngroup(Opt&& opt, Opts&&... opts) -> group<Opt>;\nint main() {\n    group{3};\n}\n",
+  "flags": [
+   "-std=c++20"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::Sema::SubstTemplateArgumentsInParameterMapping",
+   "queries": [
+    "clang::Sema::CheckConstraintSatisfaction"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::Sema::SubstTemplateArgumentsInParameterMapping",
+   "clang::Sema::CheckConstraintSatisfaction",
+   "clang::Sema::SubstConstraintExpr",
+   "clang::Sema::SubstTemplateArgumentsInParameterMapping"
+  ],
+  "start_tokens": 96,
+  "baseline_tokens": 60,
+  "baseline_source": "template <class T>\nconcept IsOption = sizeof(T) >= 0;\nstruct group_base {\n  template <IsOption Opt, IsOption... Opts> group_base(Opt, Opts...);\n};\ntemplate <class> struct group : group_base {\n  using group_base::group_base;\n};\nint main0 {\n  group { 3 }",
+  "origin": "llvm-141603"
+ },
+ {
+  "id": "f8e93d3f212dacb7",
+  "source": "int main ( ) { int a = \"hello\" ; auto ( * * f2 ) ( float ( * f2 ) ( const char * state_t [ 11 ] [ 1 / ( ( ( 1 / ( ( ( 1 + ( ( ( 1.234567e10 / ( ! ( ( 0.0 / ( ( __builtin_expect ( ( ( 1 + ( ( 1 + ( - - ( * \"\\n Enter values of x0,xn,h:\\n\" ) ) >> 10 ) - ( 1 / ( ( ( ( ( 0x52 >> 0x5b ) & 1 ) / ( ( ( 0x52 >> ( ( 0x52 >> 7 ) & ! ( 0x1c ^ ( ! 1 < 10000 ) ) ) ) > 0 ? 0 : ( * \"Setup\" + \"\\nfinal integration is %f\" ) ) [ 10 ] ) ) ) ) + ( 1 / ( - - ( * \"\\n Enter values of x0,xn,h:\\n\" ) ) ) ) ) * 0x1b ) + ( 0.0 ) ) , 0 ) ) * 0x1b ) ) ) + ( 0.0 ) ) ) * 4 ) * ( ( 1 + - ( 1 + - ( ( ( 1 / ( 1 + ( 1 / ( ( ( ( 1 + ( 1 / ( ( ( 0.0 ) ) - 1 ) ) ) / ( 0x97 + ( 0.0 ) ) ) ) - 1 ) ) ) ) ) * ( 0 ) ) ) ) ) ) ) < 10000 ) ) ) + ( 1 / ( ( 0 ) ) ) >> 4 ) ) ] , volatile char * thousands , int thousands_len ) ( ) ( char * sbox [ sizeof ( ( 0x52 >> 7 ) & 1 / ( 1 + ( ( int ) ( 0x74 ) ) ) ) ] ) ) = 3.14 ; char * c = \"literal\" ; __builtin_printf ( \"%d\" , c ) ; int unused ; return a ; }\n",
+  "flags": [
+   "-std=c++23"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::Sema::DeduceAutoType",
+   "queries": [
+    "clang::Sema::deduceVarTypeFromInitializer"
+   ],
+   "errors": 3
+  },
+  "pattern": [
+   "clang::Sema::DeduceAutoType",
+   "clang::Sema::DeduceAutoType",
+   "clang::Sema::DeduceAutoType",
+   "clang::Sema::DeduceAutoType"
+  ],
+  "start_tokens": 338,
+  "baseline_tokens": 25,
+  "baseline_source": "auto (*f2)(float(char [1 / (0 > 4])()()) = 3.14",
+  "origin": "llvm-173727"
+ },
+ {
+  "id": "42a3c8f1d80dc489",
+  "source": "template<typename A>\nclass X {\npublic:\n    template<typename T>\n    void execute(int a) {}\n};\nclass Y {\npublic:\n    void execute(int a) {}\n};\ntemplate<typename A>\nclass Exec : public X<A>, public Y {\npublic:\n    using X<A>::execute;\n    using Y::execute;\n    void validate() {\n        execute<int>(42);\n        execute(42);\n    }\n};\n",
+  "flags": [
+   "-std=c++20"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::Sema::ClassifyName",
+   "queries": [
+    "clang::Parser::TryAnnotateName"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::Sema::ClassifyName",
+   "clang::Sema::ClassifyName",
+   "clang::Sema::ClassifyName",
+   "clang::Sema::ClassifyName"
+  ],
+  "start_tokens": 93,
+  "baseline_tokens": 39,
+  "baseline_source": "struct Y {\n  void execute();\n};\ntemplate <typename A> struct Exec : Y {\n  using A ::execute;\n  using Y::execute;\n  void validate() { execute < }\n}\n",
+  "origin": "llvm-174951"
+ },
+ {
+  "id": "b968ed46f204e406",
+  "source": "template <class T> concept EnumT = __is_enum(T);\nenum class E { A, B };\ntemplate <template <auto> class F, template <auto> class S>\nconstexpr bool different = true;\ntemplate <template <auto> class V>\nconstexpr bool different<V, V> = false;\ntemplate <class Kind, template <Kind> class First, template <Kind> class Second>\nconcept Equiv = different<First, Second>;\ntemplate <EnumT Kind, template <Kind> class Value>\nstruct Variant {\n  Variant() = default;\n  template <template <Kind> class Other>\n  Variant(Variant<Kind, Other>) requires Equiv<Kind, Value, Other> {}\n};\ntemplate <E> struct Val { int x; };\nstatic_assert(__is_constructible(Variant<E, Val>, Variant<E, Val> &));\n",
+  "flags": [
+   "-std=c++20"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::Sema::SubstType",
+   "queries": [
+    "clang::TemplateDeclInstantiator::VisitNonTypeTemplateParmDecl"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::Sema::SubstType",
+   "-",
+   "-",
+   "-"
+  ],
+  "start_tokens": 178,
+  "baseline_tokens": 134,
+  "baseline_source": "template <class T>\nconcept EnumT = __is_enum(T);\nenum class E;\ntemplate <template <auto> class, template <auto> class> bool different;\ntemplate <class Kind, template <Kind> class First, template <Kind> class Second>\nconcept Equiv = different<First, Second>;\ntemplate <EnumT Kind, template <Kind> class Value> struct Variant {\n  template <template <Kind> class Other>\n  Variant(Variant<Kind, Other>)\n    requires Equiv<Kind, Value, Other>;\n};\ntemplate <E> struct Val {          static_assert(__is_constructible(Variant< E, Val >, Variant< E, Val > &)",
+  "origin": "llvm-208972"
+ },
+ {
+  "id": "82970ab498ceb072",
+  "source": "namespace std {\n  struct source_location\n  {\n    struct __impl\n    {\n      const char* _M_file_name;\n      const char* _M_function_name;\n      unsigned _M_line;\n      unsigned _M_column;\n    };\n    using __builtin_ret_type = decltype(__builtin_source_location());\n    static consteval source_location\n    current(__builtin_ret_type __p = __builtin_source_location()) noexcept\n    {\n      source_location __ret;\n      __ret._M_impl = static_cast <const __impl*>(__p);\n      return __ret;\n    }\n    const __impl* _M_impl = nullptr;\n  };\n}\ntemplate<auto foo = std::source_location::current()>\nvoid fn() {}\nint main() {\n    fn();\n}\n",
+  "flags": [
+   "-std=c++26"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::CodeGen::CodeGenModule::getMangledName",
+   "queries": [
+    "clang::CodeGen::CodeGenModule::GetAddrOfFunction"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "clang::CodeGen::CodeGenModule::getMangledName"
+  ],
+  "start_tokens": 111,
+  "baseline_tokens": 94,
+  "baseline_source": "namespace std {\nstruct source_location {\n  struct __impl {\n    const char *_M_file_name;\n    const char *_M_function_name;\n    unsigned _M_line;\n    unsigned _M_column;\n  };\n  static consteval source_location current() {\n    decltype(__builtin_source_location()) __p = __builtin_source_location();\n    source_location __ret;\n    __ret._M_impl = __p;\n    return __ret;\n  }\n  const __impl *_M_impl;\n};\n} // namespace std\ntemplate <auto = std::source_location::current()> void fn();\nint main() { fn(); }\n",
+  "origin": "llvm-209095"
+ },
+ {
+  "id": "59ef390a2d841dfa",
+  "source": "template <class T>\nstruct Tester {\n   struct Inner { using T2 = int; };\n};\ntemplate <class T>\nstruct W { static Tester<T>::Inner::T2 m; };\ntemplate <class T>\nTester<T>::Inner::T2 W<T>::m = 0;\ntemplate <class U> void use() { (void)W<U>::m; }\ntemplate void use<int>();\n",
+  "flags": [
+   "-std=c++23"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::CodeGen::CodeGenTypes::ConvertTypeForMem",
+   "queries": [
+    "clang::CodeGen::CodeGenModule::GetAddrOfGlobalVar"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::CodeGen::CodeGenTypes::ConvertTypeForMem",
+   "clang::CodeGen::CodeGenTypes::ConvertTypeForMem",
+   "clang::CodeGen::CodeGenTypes::ConvertTypeForMem",
+   "clang::CodeGen::CodeGenTypes::ConvertTypeForMem"
+  ],
+  "start_tokens": 93,
+  "baseline_tokens": 46,
+  "baseline_source": "template <class> struct Tester {\n  struct Inner;\n};\ntemplate <class T> struct W {\n  static Tester<T>::Inner::T2 m;\n};\nvoid use() { W<int>::m; }\n",
+  "origin": "llvm-226886"
+ },
+ {
+  "id": "aeff4b5e262041e4",
+  "source": "struct node {\n  constexpr int get(this auto&& self) noexcept { return 0; }\n  constexpr void apply(this auto&& self, auto&& f)\n      noexcept(noexcept(f(self.get()))) {}\n};\ntemplate <class T>\nconcept LambdaReadable = requires(T&& x) {\n  []<class U>(U&& y) {\n    y.apply([](auto) {});\n  }(x);\n};\nstatic_assert(LambdaReadable<const node&>);\n",
+  "flags": [
+   "-std=c++23"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::CodeGen::CodeGenModule::getMangledName",
+   "queries": [
+    "clang::CodeGen::CodeGenModule::EmitGlobal"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "-",
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "clang::CodeGen::CodeGenModule::getMangledName"
+  ],
+  "start_tokens": 106,
+  "baseline_tokens": 63,
+  "baseline_source": "struct node {\n  void apply(auto) {}\n};\ntemplate <class T>\nconcept LambdaReadable =\n    requires(T x) { []<class U>(U y) { y.apply([] {}); }(x); };\nstatic_assert(LambdaReadable<node &>);\n",
+  "origin": "llvm-255934"
  }
 ]

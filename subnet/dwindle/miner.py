@@ -1,6 +1,7 @@
 import logging
 
-from .codec import normalize, pack
+from .codec import pack
+from .lexer import normalize
 from .verifier import verify
 
 log = logging.getLogger("dwindle.miner")
@@ -12,7 +13,7 @@ class NotWorthSending(ValueError):
 
 
 async def submit(chain, wallet, schedule, job, best_tokens, source, channel=0, check=True):
-    body = normalize(source)
+    body = normalize(source, job.language)
     if check:
         verdict = verify(body, job, best_tokens)
         if not verdict.accepted:

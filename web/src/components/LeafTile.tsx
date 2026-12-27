@@ -13,7 +13,7 @@ const TONES = ["ink", "slate", "rust", "mist"] as const;
 
 export function LeafTile({ job, best, index }: { job: Job; best: Best; index: number }) {
   const bars = useMemo(() => {
-    const strands = align([tokenize(job.source), tokenize(best.source)]);
+    const strands = align([tokenize(job.source, job), tokenize(best.source, job)]);
     const versions = [0, 1].map((stage) => layout(strands.filter((s) => s.stages[stage] !== null).map((s) => s.text), COLUMNS));
     return strands.flatMap((strand, key) => {
       const [from, to] = strand.stages;

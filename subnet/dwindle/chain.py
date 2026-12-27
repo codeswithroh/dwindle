@@ -73,8 +73,8 @@ class Chain:
     async def wait(self, block):
         await self.client.wait_for_block(block)
 
-    async def uids(self):
-        graph = await self.client.subnets.metagraph(self.netuid)
+    async def uids(self, block=None):
+        graph = await self.client.subnets.metagraph(self.netuid, block=block)
         return {neuron.hotkey: neuron.uid for neuron in graph.neurons}
 
     async def seal(self, wallet, channel, payload, open_block):
@@ -96,15 +96,15 @@ class Chain:
                         found.append(Sealed(hotkey, record.block, _bytes(lock["encrypted"]), int(lock["reveal_round"])))
         return found
 
-    async def reveals(self, sealed):
-        signatures = {number: await self._signature(number) for number in {entry.reveal_round for entry in sealed}}
+    async def reveals(self, sealed, block=None):
+        signatures = {number: await self._signature(number, block) for number in {entry.reveal_round for entry in sealed}}
         return [
             Reveal(entry.hotkey, entry.committed_at, signature and unlock(entry, signature))
             for entry in sealed for signature in [signatures[entry.reveal_round]]
         ]
 
-    async def _signature(self, number):
-        pulse = await self.client.query(storage.Drand.Pulses, [number])
+    async def _signature(self, number, block):
+        pulse = await self.client.query(storage.Drand.Pulses, [number], block=block)
         return _bytes(pulse["signature"]) if pulse else None
 
     async def configure(self, wallet, settings):
@@ -133,6 +133,9 @@ class Chain:
     async def set_weights(self, wallet, row):
         intent = SetWeights(netuid=self.netuid, weights=row, raw_u16=True)
         (await self.client.execute(intent, wallet)).raise_for_failure()
+
+    async def weights_of(self, uid, block):
+        return dict(await self.client.query(storage.SubtensorModule.Weights, [self.netuid, uid], block=block))
 
     async def _read(self, hotkey, channel, block=None):
         return await self.client.identity.channel_commitment(

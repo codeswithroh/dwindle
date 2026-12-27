@@ -3,6 +3,7 @@ from math import isclose, log2
 import pytest
 
 from dwindle.codec import BadPayload, pack, unpack
+from dwindle.ledger import Ledger
 from dwindle.models import Submission, Verdict
 from dwindle.scoring import WEIGHT_SCALE, settle_job, weights
 from dwindle.lexer import count
@@ -12,6 +13,7 @@ BURN = 0
 
 class FakeJob:
     id = "00" * 8
+    language = "rust"
 
 
 def accept_all(source, job, best):
@@ -72,3 +74,11 @@ def test_junk_payload_is_rejected(payload):
 def test_copied_ciphertext_is_rejected():
     with pytest.raises(BadPayload, match="another miner"):
         unpack(pack(FakeJob.id, "alice", "fn f() {}"), "mallory")
+
+
+def test_history_before_a_round_ignores_later_awards(tmp_path):
+    award = {"job_id": "a", "miner": "m", "source": "", "before": 9}
+    rounds = [{"index": index, "awards": [{**award, "after": after}]} for index, after in ((0, 8), (1, 5))]
+    public = Ledger(tmp_path / "ledger.json", {"best": {}, "rounds": rounds})
+    assert Ledger.before(public, 1).data["best"]["a"]["tokens"] == 8
+    assert Ledger.before(public, 0).data["best"] == {}

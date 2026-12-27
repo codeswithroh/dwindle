@@ -59,6 +59,51 @@
    "tokens": 194,
    "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
    "source": "struct W < T > ( T ) ; trait Id { type O ; } impl < T > Id for T { type O = u16 ; } trait P { } impl < 'c > P for & 'c W < fn ( < & & 'c u64 as Id > :: O ) > { } trait J { } impl < T : P > J for T { } trait S { type A ; } impl < X > S for X where for < 'd > & 'd W < X > : J { type A = u8 ; } impl < Z : Fn ( u16 ) > S for Z { type A = i32 ; } fn p < T > ( ) -> < T as S > :: A where for < 'a > & 'a W < T > : J { 1 } fn q < T > ( ) where for < 'a > & 'a W < T > : J { p ( ) ; } fn main ( ) { q ( ) }"
+  },
+  "75f6258b29075808": {
+   "tokens": 45,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "template < class B > struct C : B { static C a ; constexpr B * p = & a ; int r [ ! p ] ; } ; struct B { } ; C < C < B >> x ;"
+  },
+  "958410ba247d1937": {
+   "tokens": 39,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "struct C { int s ( ) ; } ; template < class T > struct F : T { F ( int = T :: s ( ) ) ; } ; F < C > f ;"
+  },
+  "78e9ff9c81baf81e": {
+   "tokens": 49,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "template < class T > concept I = T ( ) ; struct B { B ( I auto , I auto ... ) ; } ; template < class > struct G : B { using B :: B ; } ; G g { 3 } ;"
+  },
+  "f8e93d3f212dacb7": {
+   "tokens": 23,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "auto ( * f ) ( int ( int [ 1 / ! 4 ] ) ( ) ( ) ) = 3"
+  },
+  "42a3c8f1d80dc489": {
+   "tokens": 23,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "template < class A > struct E { using A :: e ; void e ( ) { e < } } ;"
+  },
+  "b968ed46f204e406": {
+   "tokens": 129,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "template < class T > concept N = __is_enum ( T ) ; enum class E ; template < template < auto > class , template < auto > class > bool d ; template < class K , template < K > class F , template < K > class S > concept Q = d < F , S > ; template < N K , template < K > class V > struct R { template < template < K > class O > R ( R < K , O > ) requires Q < K , V , O > ; } ; template < E > struct A ; void f ( R < E , A > x = x ) ;"
+  },
+  "82970ab498ceb072": {
+   "tokens": 54,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "namespace std { struct source_location { struct __impl { const char * _M_file_name , * _M_function_name ; int _M_line , _M_column ; } const * p ; } ; } template < std :: source_location > void f ( ) { } auto g = f < { __builtin_source_location ( ) } > ;"
+  },
+  "59ef390a2d841dfa": {
+   "tokens": 40,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "template < int > struct A { struct I { typedef int U ; } ; } ; template < int T > A < T > :: I :: U m ; template int m < 0 > ;"
+  },
+  "aeff4b5e262041e4": {
+   "tokens": 50,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "void a ( auto ) { } template < class T > concept L = requires ( T x ) { [ ] ( auto ) { a ( [ ] { } ) ; } ( x ) ; } ; bool b = L < int > ;"
   }
  },
  "rounds": [
@@ -308,6 +353,170 @@
      "job": "08a52ebcbcfbfacb",
      "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
      "tokens": 194,
+     "reason": "accepted"
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "closes": 8753345,
+   "awards": [
+    {
+     "job_id": "75f6258b29075808",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 64,
+     "after": 45,
+     "halvings": 0.5081469036703253,
+     "source": "template < class B > struct C : B { static C a ; constexpr B * p = & a ; int r [ ! p ] ; } ; struct B { } ; C < C < B >> x ;"
+    },
+    {
+     "job_id": "958410ba247d1937",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 80,
+     "after": 39,
+     "halvings": 1.036525876025114,
+     "source": "struct C { int s ( ) ; } ; template < class T > struct F : T { F ( int = T :: s ( ) ) ; } ; F < C > f ;"
+    },
+    {
+     "job_id": "78e9ff9c81baf81e",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 60,
+     "after": 49,
+     "halvings": 0.29218075149331035,
+     "source": "template < class T > concept I = T ( ) ; struct B { B ( I auto , I auto ... ) ; } ; template < class > struct G : B { using B :: B ; } ; G g { 3 } ;"
+    },
+    {
+     "job_id": "f8e93d3f212dacb7",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 25,
+     "after": 23,
+     "halvings": 0.12029423371771175,
+     "source": "auto ( * f ) ( int ( int [ 1 / ! 4 ] ) ( ) ( ) ) = 3"
+    },
+    {
+     "job_id": "42a3c8f1d80dc489",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 39,
+     "after": 25,
+     "halvings": 0.6415460290875237,
+     "source": "template < class A > struct E { using A :: e ; void e ( ) { e < > ; } } ;"
+    },
+    {
+     "job_id": "b968ed46f204e406",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 134,
+     "after": 129,
+     "halvings": 0.05486193503451841,
+     "source": "template < class T > concept N = __is_enum ( T ) ; enum class E ; template < template < auto > class , template < auto > class > bool d ; template < class K , template < K > class F , template < K > class S > concept Q = d < F , S > ; template < N K , template < K > class V > struct R { template < template < K > class O > R ( R < K , O > ) requires Q < K , V , O > ; } ; template < E > struct A ; void f ( R < E , A > x = x ) ;"
+    },
+    {
+     "job_id": "82970ab498ceb072",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 94,
+     "after": 54,
+     "halvings": 0.7997013495141688,
+     "source": "namespace std { struct source_location { struct __impl { const char * _M_file_name , * _M_function_name ; int _M_line , _M_column ; } const * p ; } ; } template < std :: source_location > void f ( ) { } auto g = f < { __builtin_source_location ( ) } > ;"
+    },
+    {
+     "job_id": "59ef390a2d841dfa",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 46,
+     "after": 40,
+     "halvings": 0.2016338611696504,
+     "source": "template < int > struct A { struct I { typedef int U ; } ; } ; template < int T > A < T > :: I :: U m ; template int m < 0 > ;"
+    }
+   ],
+   "refused": [],
+   "results": [
+    {
+     "job": "75f6258b29075808",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 45,
+     "reason": "accepted"
+    },
+    {
+     "job": "958410ba247d1937",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 39,
+     "reason": "accepted"
+    },
+    {
+     "job": "78e9ff9c81baf81e",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 49,
+     "reason": "accepted"
+    },
+    {
+     "job": "f8e93d3f212dacb7",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 23,
+     "reason": "accepted"
+    },
+    {
+     "job": "42a3c8f1d80dc489",
+     "miner": "5FyXJWJk6tXKrRH5WLuNbcXNxdFuJpMcS8pUBBVTvpWvJaZa",
+     "tokens": 7,
+     "reason": "does not crash"
+    },
+    {
+     "job": "42a3c8f1d80dc489",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 25,
+     "reason": "accepted"
+    },
+    {
+     "job": "b968ed46f204e406",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 129,
+     "reason": "accepted"
+    },
+    {
+     "job": "82970ab498ceb072",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 54,
+     "reason": "accepted"
+    },
+    {
+     "job": "59ef390a2d841dfa",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 40,
+     "reason": "accepted"
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "closes": 8754245,
+   "awards": [
+    {
+     "job_id": "42a3c8f1d80dc489",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 25,
+     "after": 23,
+     "halvings": 0.12029423371771175,
+     "source": "template < class A > struct E { using A :: e ; void e ( ) { e < } } ;"
+    },
+    {
+     "job_id": "aeff4b5e262041e4",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 63,
+     "after": 50,
+     "halvings": 0.3334237337251918,
+     "source": "void a ( auto ) { } template < class T > concept L = requires ( T x ) { [ ] ( auto ) { a ( [ ] { } ) ; } ( x ) ; } ; bool b = L < int > ;"
+    }
+   ],
+   "refused": [],
+   "results": [
+    {
+     "job": "42a3c8f1d80dc489",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 23,
+     "reason": "accepted"
+    },
+    {
+     "job": "aeff4b5e262041e4",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 50,
      "reason": "accepted"
     }
    ]
