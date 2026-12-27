@@ -1,6 +1,7 @@
 import { Broadcast, CaretLeft, CaretRight, CheckCircle, Prohibit } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
+import { ChainCheck } from "../components/ChainCheck";
 import { ShareRing } from "../components/ShareRing";
 import { Skeleton } from "../components/Skeleton";
 import { TokenField } from "../components/TokenField";
@@ -104,6 +105,7 @@ export function Rounds() {
         </div>
       </div>
       <Refusals round={round} ledger={ledger} />
+      <ChainCheck round={round} ledger={ledger} />
     </main>
   );
 }

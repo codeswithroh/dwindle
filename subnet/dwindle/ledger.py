@@ -38,6 +38,10 @@ class Ledger:
         best = self.data["best"].get(job.id)
         return best["tokens"] if best else job.baseline_tokens
 
+    def best_source(self, job):
+        best = self.data["best"].get(job.id)
+        return best["source"] if best else job.baseline_source
+
     def record(self, round_, awards, refused, results):
         entries = [award.__dict__ for award in awards]
         self._raise_bar(entries)

@@ -1,0 +1,20 @@
+{
+  "network": "test",
+  "netuid": 798,
+  "start_block": 8748860,
+  "round_blocks": 900,
+  "reveal_gap": 15,
+  "burn_uid": 0,
+  "ledger_url": "https://raw.githubusercontent.com/codeswithroh/dwindle/ledger/ledger.json",
+  "names": {
+    "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg": "our miner",
+    "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5": "our second miner",
+    "5EHsZmfDD4DBTJFy2XdkugJWRHja6DnfTcK9HLE4yoTt2egp": "our copier",
+    "5EUA1CWi2f3b6Cja7Xs2KZHgmzMGcj5KfvYRNPkeAeuKkGDR": "our bug swapper",
+    "5F1PM8Sz7RViD7juv4qcnWw7o7YWeg2AyoheSiN5YzXYoFox": "our impostor",
+    "5H9UEnhfFMUkPKqtWkrXEpdwACxqJECvGGEKV1ZzZaWxwiWx": "our golfer",
+    "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT": "our crowd, first",
+    "5E2kQKpBJ8j3v1MctfVPTq34uphBWHYWZko71NRhDk6YCUBW": "our crowd, second",
+    "5FyXJWJk6tXKrRH5WLuNbcXNxdFuJpMcS8pUBBVTvpWvJaZa": "our forger"
+  }
+}

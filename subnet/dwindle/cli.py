@@ -1,11 +1,14 @@
+from itertools import islice
 from pathlib import Path
 import argparse
 import asyncio
 import logging
+import shlex
 
 from . import miner, validator
 from .audit import audit
-from .chain import Chain
+from .chain import CHANNELS, Chain
+from .hunt import hunt
 from .ledger import Ledger, load_jobs
 from .rounds import Schedule
 from .settings import Settings
@@ -43,6 +46,32 @@ async def _mine(options, settings):
     print(f"sealed for round {round_.index}; it opens after block {round_.closes} and is paid at block {round_.settles}")
 
 
+def _seal_all(found, options, settings, best_tokens):
+    async def send():
+        async with Chain(settings.network, settings.netuid) as chain:
+            for channel, (job, program) in enumerate(found):
+                round_ = await miner.submit(
+                    chain, _wallet(options), _schedule(settings), job, best_tokens(job), program, channel,
+                )
+                print(f"sealed {job.id} for round {round_.index}")
+    return send()
+
+
+async def _hunt(options, settings):
+    ledger = _known_ledger(options, settings)
+    jobs = load_jobs(options.jobs)
+    wanted = {job: jobs[job] for job in options.job} if options.job else jobs
+    solver = shlex.split(options.solver) if options.solver else None
+    found = list(islice(hunt(wanted, ledger, solver), CHANNELS))
+    if not found:
+        print("nothing smaller this time")
+    elif options.wallet:
+        await _seal_all(found, options, settings, ledger.best_tokens)
+    else:
+        for job, program in found:
+            print(f"{job.id}\n{program}")
+
+
 async def _validate(options, settings):
     ledger = Ledger(options.ledger)
     ledger.describe(netuid=settings.netuid, names=settings.names)
@@ -65,6 +94,14 @@ async def _audit(options, settings):
     if not report.agrees:
         raise SystemExit(f"round {report.index} does NOT match the chain")
     print(f"round {report.index} matches the chain")
+
+
+async def _agent(options, settings):
+    from .agent import build
+
+    wallet = {"name": options.wallet, "hotkey": options.hotkey} if options.wallet else None
+    server = build(load_jobs(options.jobs), _known_ledger(options, settings), settings, _schedule(settings), wallet)
+    await server.run_stdio_async()
 
 
 async def _jobs(options, settings):
@@ -101,6 +138,18 @@ def _parser():
     mine.add_argument("program", type=Path)
     mine.add_argument("--channel", type=int, default=0)
     mine.set_defaults(run=_mine)
+
+    seek = commands.add_parser("hunt", help="shrink jobs automatically and seal what is found")
+    seek.add_argument("job", nargs="*")
+    seek.add_argument("--solver", help="a command that rewrites the program file it is given")
+    seek.add_argument("--wallet")
+    seek.add_argument("--hotkey", default="default")
+    seek.set_defaults(run=_hunt)
+
+    agent = commands.add_parser("agent", help="serve the jobs to an AI assistant over MCP")
+    agent.add_argument("--wallet")
+    agent.add_argument("--hotkey", default="default")
+    agent.set_defaults(run=_agent)
 
     check = commands.add_parser("audit", help="replay a settled round and compare it with the chain")
     check.add_argument("round", type=int)
