@@ -48,7 +48,7 @@ button:disabled { opacity: 0.35; cursor: not-allowed; }
 .meter { display: block; width: 86px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .meter > span { display: block; height: 100%; background: var(--rust); transform-origin: left; transition: transform 0.9s var(--ease); }
 
-.token-field { --cell: 1ch; --row: 1.72em; position: relative; font-family: var(--mono); height: calc(var(--lines) * var(--row)); width: calc(var(--columns) * 1ch); transition: font-weight 0.8s; }
+.token-field { --cell: 1ch; --leading: 1.72; --row: calc(var(--leading) * 1em); position: relative; font-family: var(--mono); height: calc(var(--lines) * var(--row)); width: calc(var(--columns) * 1ch); transition: font-weight 0.8s; }
 .token { position: absolute; left: 0; top: 0; font-family: var(--mono); white-space: pre; line-height: var(--row); transform: translate(calc(var(--x) * 1ch), calc(var(--y) * var(--row))); transition: transform 0.85s var(--ease), opacity 0.4s, color 0.4s; }
 .token.is-cut { opacity: 0; transform: translate(calc(var(--x) * 1ch), calc(var(--y) * var(--row) + 46px)) scale(0.6); color: var(--rust); pointer-events: none; }
 .token.is-new { color: var(--rust-deep); }

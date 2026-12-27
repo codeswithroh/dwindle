@@ -94,11 +94,25 @@ It needs [treereduce](https://github.com/langston-barrett/treereduce) and [C-Vis
 
 ## What we measured
 
+### Open bug reports
+
+Three issues that were open in the Rust repository on 27 December 2026. Sizes are in tokens, and every number follows the same rules as a miner's entry.
+
+| Issue | As reported | Best free tool | Our miner |
+| --- | --- | --- | --- |
+| [#126696](https://github.com/rust-lang/rust/issues/126696) | 736 | 599 | **86** |
+| [#135427](https://github.com/rust-lang/rust/issues/135427) | 398 | 337 | **115** |
+| [#161404](https://github.com/rust-lang/rust/issues/161404) | 434 | 373 | **194** |
+
+The first two carry the label that asks for a smaller example. People have tried. On #135427 a user posted a version of 187 tokens in September 2026, made by hand and with treereduce, but it adds 7 compile errors that the original does not have. For #126696 the Rust test folder has a version of 111 tokens, and on rustc 1.101.0 it now crashes in a different place.
+
+### Twenty crashes from the Rust test folder
+
 We took the 20 largest crashes that still reproduce from the `tests/crashes` folder of rustc 1.101.0. We shrank each one with treereduce and C-Vise in two ways: alone and one after the other, and then again with our own checker as their test, so they had to follow the same rules as a miner. We kept the best result. Then a miner built on a language model, with C-Vise to finish, worked on the same 20.
 
 The miner had the smaller program on **14 of 20**. The free tools were as good or better on the other 6. Run without our checker, C-Vise drifted on 4 of 20 to a program that behaves like a different bug on other compiler versions.
 
-What this does not show: these are curated files, not raw reports, and it was one miner.
+What this does not show: the twenty are curated files, three open reports is a small number, and it was one miner. No maintainer has reviewed these programs yet.
 
 ## Limits
 

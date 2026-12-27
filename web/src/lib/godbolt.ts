@@ -1,7 +1,7 @@
 import type { Job } from "./jobs";
 
 const API = "https://godbolt.org/api/compiler";
-const SITE = /compiler\/(rustc_\w+\/src\/[^: \n]+):(\d+)/;
+const SITE = /^(?:thread '[^']*' (?:\(\d+\) )?panicked at |error: internal compiler error: )(?:\/\S+\/)?compiler\/(rustc_\w+\/src\/[^: \n]+):(\d+)/;
 const ANSI = /\u001b\[[0-9;]*[mK]/g;
 const IGNORED_ERRORS = ["internal compiler error", "aborting due", "the compiler unexpectedly panicked", "error[E0554]"];
 
@@ -25,7 +25,7 @@ function compilerId(version: string): string {
 
 function observe(version: string, output: string): Observation | null {
   const lines = output.split("\n");
-  const at = lines.findIndex((line) => (line.includes("panicked at") || line.includes("internal compiler error")) && SITE.test(line));
+  const at = lines.findIndex((line) => SITE.test(line));
   if (at < 0) return null;
   const site = SITE.exec(lines[at]!)!;
   const errors = lines.filter((line) => /^error(\[E\d+\])?:/.test(line) && !IGNORED_ERRORS.some((text) => line.includes(text)));

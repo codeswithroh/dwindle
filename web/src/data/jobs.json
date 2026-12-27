@@ -662,5 +662,104 @@
   "baseline_tokens": 84,
   "baseline_source": "#![feature(reborrow)]\nuse std::marker::{CoerceShared PhantomData};\n                         struct CustomMarker<'a>(PhantomData<&'a ()>);\n                         struct CustomMarkerRef<'a>(PhantomData<()>);\nimpl<'a> CoerceShared<CustomMarkerRef<'a>>  CustomMarker<'a> {       }\n                         fn method(_a: CustomMarkerRef) {                           let a = CustomMarker(PhantomData);                           method(a)                         }\n",
   "origin": "malformed-marker-coerce-shared-issue-156309"
+ },
+ {
+  "id": "e2181934792b4ff5",
+  "source": "#![feature(generic_const_exprs)]\nuse std::array;\ntrait PrimRec<const N: usize, const O: usize> {\n    fn eval(&self, x: [usize; N]) -> [usize; O];\n}\nstruct Zero;\nimpl<const N: usize> PrimRec<N, 1> for Zero {\n    fn eval(&self, _: [usize; N]) -> [usize; 1] {\n        [0]\n    }\n}\nstruct S;\nimpl PrimRec<1, 1> for S {\n    fn eval(&self, x: [usize; 1]) -> [usize; 1] {\n        [x[0] + 1]\n    }\n}\nstruct Proj<const I: usize>;\nimpl<const N: usize, const I: usize> PrimRec<N, 1> for Proj<I> {\n    fn eval(&self, x: [usize; N]) -> [usize; 1] {\n        [x[I]]\n    }\n}\nfn concat<const M: usize, const N: usize>(a: [usize; M], b: [usize; N]) -> [usize; M + N] {\n    array::from_fn(|i| if i < M { a[i] } else { b[i - M] })\n}\nstruct Compose<const N: usize, const I: usize, const O: usize, A, B>(A, B);\nimpl<const N: usize, const I: usize, const O: usize, A: PrimRec<N, I>, B: PrimRec<I, O>>\n    PrimRec<N, O> for Compose<N, I, O, A, B>\n{\n    fn eval(&self, x: [usize; N]) -> [usize; O] {\n        self.1.eval(self.0.eval(x))\n    }\n}\nstruct Rec<const N: usize, const O: usize, Base, F>(Base, F);\nfn tail<const N: usize>(x: [usize; N + 1]) -> [usize; N] {\n    array::from_fn(|i| x[i + 1])\n}\nfn cons<const N: usize>(x: usize, xs: [usize; N]) -> [usize; N + 1] {\n    array::from_fn(|i| if i == 0 { x } else { xs[i - 1] })\n}\nimpl<const N: usize, const O: usize, Base, F: PrimRec<{ O + (N + 1) }, O>> PrimRec<{ N + 1 }, O>\n    for Rec<N, O, Base, F>\n{\n    fn eval(&self, x: [usize; N + 1]) -> [usize; O] {\n        match (x[0], tail(x)) {\n            (y, x) => {\n                let xy = cons(y - 1, x);\n                let input = concat(self.eval(xy), xy);\n                self.1.eval(input)\n            }\n        }\n    }\n}\nfn main() {\n    let one = Compose(Zero, S);\n    dbg!(one.eval([]));\n    let add: Rec<1, 1, Proj<0>, Compose<3, 1, 1, Proj<0>, S>> =\n        Rec(Proj::<0>, Compose(Proj::<0>, S));\n    dbg!(add.eval([3, 2]));\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "bin"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_middle/src/mir/consts.rs:334",
+   "queries": [
+    "eval_to_allocation_raw"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_middle/src/mir/consts.rs",
+   "rustc_middle/src/mir/consts.rs",
+   "rustc_middle/src/mir/consts.rs",
+   "rustc_middle/src/mir/consts.rs"
+  ],
+  "start_tokens": 736,
+  "baseline_tokens": 599,
+  "baseline_source": "#![feature(generic_const_exprs)]\nuse std::array;\n                 trait PrimRec<const N: usize, const O: usize> {                   fn eval(&self, x: [usize;               N]) -> [usize;               O];               }\n                 struct S;\n                 impl PrimRec<1, 1> for S {                   fn eval(&self, x: [usize;               1]) -> [usize;               1] {                     [0 ]     }               }\n                 struct Proj<const I: usize>;\n                 impl<const N: usize, const I: usize> PrimRec<N, 1> for Proj<I> {                   fn eval(&self, x: [usize;               N]) -> [usize;               1] {                     [I]     }               }\n                 fn concat<const M: usize, const N: usize>(a: [usize;\n                 M], b: [usize;\n                 N]) -> [usize;\n                 M + N] {                   array::from_fn(|i| {             M }              ) }\n                 struct Compose<const N: usize, const I: usize, const O: usize, A, B>(A, B);\n                 impl<const N: usize, const I: usize, const O: usize, A: PrimRec<N, I>, B: PrimRec<I, O>>     PrimRec<N, O> for Compose<N, I, O, A, B> {                   fn eval(&self, x: [usize;               N]) -> [usize;               O] {                     self.1.eval(self.0.eval(x))     }               }\n                 struct Rec<const N: usize, const O: usize, Base, F>(Base, F);\n                 fn tail<const N: usize>(x: [usize;\n                 N + 1]) -> [usize;\n                 N] {                   array::from_fn(|i| 1) }\n                 fn cons<const N: usize>(x: usize, xs: [usize;\n                 N]) -> [usize;\n                 N + 1] {                   array::from_fn(|i| {             1 }              ) }\n                 impl<const N: usize, const O: usize, Base, F: PrimRec<{               O + (N + 1) }\n                , O>> Rec<N, O, Base, F> {                   fn eval(&self, x: [usize;               N + 1]) -> [usize;               O] {                     match (x, tail(x)) {                       (y, x) => {                         let xy = cons(1, x);                         let input = concat(self.eval(xy), xy);                         self.1.eval(input)             }                   }                 }               }\n                 fn main() {                   let add: Rec<1, 1, Proj<0>, Compose<3, 1, 1, Proj<0>, S>> =         Rec(Proj, Compose(Proj, S));                   add.eval([3, 2]);               }\n",
+  "origin": "126696"
+ },
+ {
+  "id": "ee32c6f539971b46",
+  "source": "pub trait GivesItem<'a> {\n    type Item;\n}\npub trait LendingIterator {\n    type Item: ?Sized + for<'this> GivesItem<'this>;\n    fn next(&mut self) -> Option<<Self::Item as GivesItem<'_>>::Item>;\n}\npub fn map<I, F>(iter: I, mapper: F) -> Map<I, F>\nwhere\n    I: LendingIterator,\n    F: for<'a> Mapper<'a, <I::Item as GivesItem<'a>>::Item>,\n{\n    Map { iter, mapper }\n}\npub struct Map<I, F> {\n    iter: I,\n    mapper: F,\n}\nimpl<I, F> LendingIterator for Map<I, F>\nwhere\n    I: LendingIterator,\n    F: for<'a> Mapper<'a, <I::Item as GivesItem<'a>>::Item>,\n{\n    type Item = dyn for<'this> GivesItem<\n        'this,\n        Item = <F as Mapper<'this, <I::Item as GivesItem<'this>>::Item>>::Output,\n    >;\n    fn next(&mut self) -> Option<<Self::Item as GivesItem<'_>>::Item> { None }\n}\npub trait Mapper<'a, I>: FnMut(I) -> <Self as Mapper<'a, I>>::Output {\n    type Output;\n}\nimpl<'a, I, F, O> Mapper<'a, I> for F where F: FnMut(I) -> O {\n    type Output = O;\n}\nfn foo<I>(iter: I)\nwhere\n    I: LendingIterator<Item: for<'a> GivesItem<'a, Item = &'a mut [i32; 2]>>\n{\n    fn mapper(input: &mut [i32; 2]) -> &mut i32 {\n        &mut input[0]\n    }\n    let mapped = map(iter, mapper);\n    while let Some(_) = mapped.next() {}\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "lib"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_borrowck/src/universal_regions.rs:974",
+   "queries": [
+    "mir_borrowck"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_borrowck/src/universal_regions.rs",
+   "rustc_borrowck/src/universal_regions.rs",
+   "rustc_borrowck/src/universal_regions.rs",
+   "rustc_borrowck/src/universal_regions.rs"
+  ],
+  "start_tokens": 398,
+  "baseline_tokens": 337,
+  "baseline_source": " trait GivesItem<'a> {\n    type Item;\n}\n trait LendingIterator {\n    type Item: ?Sized + for<'this> GivesItem<'this>;\n    fn next(&mut self) -> Option<<Self::Item as GivesItem>::Item>;\n}\n fn map<I, F>(iter: I, mapper: F) -> Map<I, F>\n\n{\n    Map { iter, mapper }\n}\n struct Map<I, F> {\n    iter: I,\n    mapper: F,\n}\nimpl<I, F> LendingIterator for Map<I, F>\nwhere\n    I: LendingIterator,\n    F: for<'a> Mapper<'a, <I::Item as GivesItem<'a>>::Item>,\n{\n    type Item = dyn for<'this> GivesItem<\n        'this,\n        Item = <F as Mapper<'this, <I::Item as GivesItem<'this>>::Item>>::Output,\n    >;\n    fn next(&mut self) -> Option<<Self::Item as GivesItem>::Item> { None }\n}\n trait Mapper<'a, I> {\n    type Output;\n}\nimpl<'a, I, F, O> Mapper<'a, I> for F where F: FnMut(I) -> O {\n    type Output = O;\n}\nfn foo<I>(iter: I)\nwhere\n    I: LendingIterator<Item: for<'a> GivesItem<'a, Item = &'a mut [i32; 2]>>\n{\n    fn mapper(input: &mut [i32; 2]) -> & i32 {\n        & input[0]\n    }\n    let mapped = map(iter, mapper);\n    while let (_) = mapped.next() {}\n}\n",
+  "origin": "135427"
+ },
+ {
+  "id": "08a52ebcbcfbfacb",
+  "source": "#![forbid(unsafe_code)]\nstruct Wrap<T>(T);\ntrait Id {\n    type Out;\n}\nimpl<T> Id for T {\n    type Out = u16;\n}\ntrait Probe {}\nimpl<'c> Probe for &'c Wrap<for<'a> fn(<&'a &'c u64 as Id>::Out)> {}\ntrait Indirect {}\nimpl<P: Probe> Indirect for P {}\ntrait Mark {}\nimpl Mark for fn(u16) {}\ntrait Select {\n    type Assoc;\n}\nimpl<X> Select for X\nwhere\n    for<'d> &'d Wrap<X>: Indirect,\n{\n    type Assoc = usize;\n}\nimpl<Z: Mark> Select for Z {\n    type Assoc = &'static i32;\n}\ntrait Same<U> {\n    fn convert(x: <Self as Select>::Assoc) -> <U as Select>::Assoc\n    where\n        Self: Select,\n        U: Select;\n}\nimpl<T> Same<T> for T {\n    fn convert(x: <T as Select>::Assoc) -> <T as Select>::Assoc\n    where\n        Self: Select,\n    {\n        x\n    }\n}\nfn put<T>(x: usize) -> <T as Select>::Assoc\nwhere\n    for<'a> &'a Wrap<T>: Indirect,\n{\n    x\n}\nfn get<T>(x: <T as Select>::Assoc) -> &'static i32\nwhere\n    T: Mark,\n{\n    x\n}\nfn put_get<T, U>(x: usize) -> &'static i32\nwhere\n    for<'a> &'a Wrap<T>: Indirect,\n    U: Mark,\n    T: Same<U>,\n{\n    get::<U>(<T as Same<U>>::convert(put::<T>(x)))\n}\nfn foo<T, U>(x: usize) -> &'static i32\nwhere\n    for<'a> &'a Wrap<T>: Indirect,\n    T: Mark,\n{\n    put_get::<T, T>(x)\n}\nfn main() {\n    foo::<fn(u16), fn(u16)>(1_usize);\n}\n",
+  "flags": [
+   "--edition",
+   "2021",
+   "--crate-type",
+   "bin"
+  ],
+  "toolchains": [
+   "1.101.0",
+   "1.88.0",
+   "1.93.0",
+   "1.98.0"
+  ],
+  "crash": {
+   "site": "rustc_middle/src/ty/normalize_erasing_regions.rs:206",
+   "queries": [
+    "fn_abi_of_instance_no_deduced_attrs"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "rustc_middle/src/ty/normalize_erasing_regions.rs",
+   "-",
+   "rustc_middle/src/ty/normalize_erasing_regions.rs",
+   "rustc_middle/src/ty/normalize_erasing_regions.rs"
+  ],
+  "start_tokens": 434,
+  "baseline_tokens": 373,
+  "baseline_source": "struct Wrap<T>(T);\ntrait Id { type Out; }\n                 impl<T> Id for T {                   type Out = u16;               }\n                 trait Probe {}\n                 impl<'c> Probe for &'c Wrap<for<'a> fn(<&'a &'c u64 as Id>::Out)> {}\ntrait Indirect {}\nimpl<P: Probe> Indirect for P {}\ntrait Mark {}\nimpl Mark for fn(u16) {}\ntrait Select { type Assoc; }\nimpl<X> Select for X\nwhere\n    for<'d> &'d Wrap<X>: Indirect,\n{\n  type Assoc = usize;\n}\nimpl<Z: Mark> Select for Z {\n    type Assoc = &'static i32;\n                 }\n                 trait Same<U> {\n  fn convert(x : Self ::Assoc)->U ::Assoc where Self : Select, U : Select;\n}\n                 impl<T> Same<T> for T {\n                   fn convert(x\n                              : <T as Select>::Assoc)\n                       -> <T as Select>::Assoc where Self : Select {\n                     x\n                   }\n                 }\n                 fn put<T>(x: usize) -> <T as Select>::Assoc where     for<'a> &'a Wrap<T>: Indirect{\n                     x }\n                 fn get<T>(x: <T as Select>::Assoc) -> &'static i32\nwhere\n    T: Mark,\n{\n    x\n}\nfn put_get<T, U>(x: usize) -> &'static i32 where     for<'a> &'a Wrap<T>: Indirect,     U: Mark,     T: Same<U>{\n                     <T  <>>::convert(put(x))\n                 }\n                 fn foo<T, U>(x\n                              : usize) -> &'static i32 {put_get(x)} fn main() {\n                   foo::<(), ()>(1);\n                 }\n",
+  "origin": "161404"
  }
 ]

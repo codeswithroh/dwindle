@@ -5,15 +5,17 @@ import { Command } from "../components/Command";
 import { JobRows } from "../components/JobRows";
 import { LeafTile } from "../components/LeafTile";
 import { REPOSITORY } from "../components/Nav";
+import { OpenReport } from "../components/OpenReport";
 import { PayDial } from "../components/PayDial";
 import { ShrinkScene } from "../components/ShrinkScene";
 import { Wordmark } from "../components/Wordmark";
-import { runsInBrowser } from "../lib/jobs";
+import { jobByOrigin } from "../lib/jobs";
 import { bestFor, byMostSaved, useLedger } from "../lib/ledger";
 import { useScrollProgress } from "../lib/motion";
 
 const STRIP = 9;
 const ROWS = 6;
+const STORY = "135427";
 
 export function Landing() {
   const { ledger } = useLedger();
@@ -24,7 +26,7 @@ export function Landing() {
     track.current?.style.setProperty("--slide", String(progress));
     track.current?.style.setProperty("--shrink", String(Math.min(1, Math.max(0, (progress - 0.12) / 0.45))));
   });
-  const featured = ranked.find((job) => runsInBrowser(job) && job.start_tokens > 90) ?? ranked[0];
+  const featured = jobByOrigin(STORY);
   if (!featured) return null;
 
   return (
@@ -51,6 +53,12 @@ export function Landing() {
       <ShrinkScene job={featured} best={bestFor(featured, ledger)} />
 
       <section className="split">
+        <h2>Almost two years open, still too long</h2>
+        <p>This is a real Rust issue. The label asking for a smaller example is still on it.</p>
+      </section>
+      <OpenReport job={featured} best={bestFor(featured, ledger)} />
+
+      <section className="split">
         <h2 className="thin">crashes</h2>
         <p>Each name is as heavy as its program is long. Hover one to see what it weighed when it was reported.</p>
       </section>
@@ -58,7 +66,7 @@ export function Landing() {
       <p className="more"><Link className="button quiet" href="/bench">All {ranked.length} crashes</Link></p>
 
       <section className="split">
-        <h2>Five ways to cheat, and what each one earns</h2>
+        <h2>Six ways to cheat, and what each one earns</h2>
         <p>We ran these against our own validator. The words in orange are its replies.</p>
       </section>
       <Cheats />

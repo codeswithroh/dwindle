@@ -19,6 +19,10 @@ export function jobById(id: string): Job | undefined {
   return jobs.find((job) => job.id === id);
 }
 
+export function jobByOrigin(origin: string): Job | undefined {
+  return jobs.find((job) => job.origin === origin);
+}
+
 export function issueUrl(job: Job): string | null {
   const issue = /^(\d{4,})/.exec(job.origin);
   return issue ? `https://github.com/rust-lang/rust/issues/${issue[1]}` : null;
