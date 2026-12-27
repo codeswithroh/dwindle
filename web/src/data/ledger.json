@@ -1,1 +1,87 @@
-{"best": {}, "rounds": []}
+{
+ "best": {
+  "b912bfe5f5a172c0": {
+   "tokens": 43,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "# ! [ feature ( generic_const_exprs ) ] struct H < const M : usize , D = [ u8 ; { } ] > ( D ) ; fn f ( ) { size_of :: < H < 1 > > }"
+  },
+  "296a0b777e8afefb": {
+   "tokens": 45,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "# ! [ feature ( generic_const_exprs ) ] struct B < const F : usize , const S : usize = { } > where [ ( ) ; S ] : ; fn f ( _ : B < 1 > ) { }"
+  }
+ },
+ "rounds": [
+  {
+   "index": 0,
+   "closes": 8749745,
+   "awards": [
+    {
+     "job_id": "b912bfe5f5a172c0",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 92,
+     "after": 43,
+     "halvings": 1.0972972013549147,
+     "source": "# ! [ feature ( generic_const_exprs ) ] struct H < const M : usize , D = [ u8 ; { } ] > ( D ) ; fn f ( ) { size_of :: < H < 1 > > }"
+    },
+    {
+     "job_id": "296a0b777e8afefb",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 97,
+     "after": 45,
+     "halvings": 1.1080597458574528,
+     "source": "# ! [ feature ( generic_const_exprs ) ] struct B < const F : usize , const S : usize = { } > where [ ( ) ; S ] : ; fn f ( _ : B < 1 > ) { }"
+    }
+   ],
+   "refused": [
+    {
+     "miner": "5EHsZmfDD4DBTJFy2XdkugJWRHja6DnfTcK9HLE4yoTt2egp",
+     "reason": "payload was sealed by another miner"
+    }
+   ],
+   "results": [
+    {
+     "job": "b912bfe5f5a172c0",
+     "miner": "5EUA1CWi2f3b6Cja7Xs2KZHgmzMGcj5KfvYRNPkeAeuKkGDR",
+     "tokens": 31,
+     "reason": "crashes somewhere else"
+    },
+    {
+     "job": "b912bfe5f5a172c0",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 43,
+     "reason": "accepted"
+    },
+    {
+     "job": "296a0b777e8afefb",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 45,
+     "reason": "accepted"
+    },
+    {
+     "job": "296a0b777e8afefb",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 45,
+     "reason": "beaten by a smaller or earlier entry"
+    },
+    {
+     "job": "8f58cbc6e33c0805",
+     "miner": "5F1PM8Sz7RViD7juv4qcnWw7o7YWeg2AyoheSiN5YzXYoFox",
+     "tokens": 36,
+     "reason": "behaves like a different bug on other compiler versions"
+    }
+   ]
+  }
+ ],
+ "netuid": 798,
+ "names": {
+  "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg": "our miner",
+  "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5": "our second miner",
+  "5EHsZmfDD4DBTJFy2XdkugJWRHja6DnfTcK9HLE4yoTt2egp": "our copier",
+  "5EUA1CWi2f3b6Cja7Xs2KZHgmzMGcj5KfvYRNPkeAeuKkGDR": "our bug swapper",
+  "5F1PM8Sz7RViD7juv4qcnWw7o7YWeg2AyoheSiN5YzXYoFox": "our impostor",
+  "5H9UEnhfFMUkPKqtWkrXEpdwACxqJECvGGEKV1ZzZaWxwiWx": "our golfer",
+  "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT": "our crowd, first",
+  "5E2kQKpBJ8j3v1MctfVPTq34uphBWHYWZko71NRhDk6YCUBW": "our crowd, second"
+ }
+}
