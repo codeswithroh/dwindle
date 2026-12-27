@@ -28,8 +28,8 @@
    "rustc_type_ir/src/binder.rs"
   ],
   "start_tokens": 387,
-  "baseline_tokens": 65,
-  "baseline_source": "\n#![feature(generic_const_exprs)]\ntrait Ret {\n    type R;\n}\nstruct Cond<const PRED: bool, U, V>;\n\n\nstruct RobinHashTable<\n    const MAX_LENGTH: usize,\n    CellIdx = <Cond<{  }, u16, > as Ret>::R,\n> {\n    ,\n}\nimpl RobinHashTable {\n    \n}\n\n\n\n\nfn test_size_of_robin_hash_table {\n    \n    \n    \n}\n",
+  "baseline_tokens": 50,
+  "baseline_source": "#![feature(generic_const_exprs)]\ntrait Ret { type R; }\nstruct Cond<const PRED : V>;\nstruct RobinHashTable<const MAX_LENGTH : usize,\n                      CellIdx = <Cond<{}> as Ret> : R>;\nimpl RobinHashTable;\n",
   "origin": "116519"
  },
  {
@@ -95,7 +95,7 @@
   ],
   "start_tokens": 184,
   "baseline_tokens": 79,
-  "baseline_source": "#![feature(generic_const_exprs)]\nstruct Cond<const PRED : bool, U, V>(std::marker::PhantomData<U>,\n                                     std::marker::PhantomData<V>);\nstruct RobinHashTable<const MAX_LENGTH : usize, CellIdx = Cond<{}, u16, u32>>{\n  _idx :\n      CellIdx\n} fn main() {\n  size_of::<RobinHashTable<4>>\n}\n",
+  "baseline_source": "#![feature(generic_const_exprs)]\nstruct Cond<const PRED : bool, U, V>(std::marker::PhantomData<U>,\n                                     std::marker::PhantomData<V>);\nstruct RobinHashTable<const MAX_LENGTH : usize, CellIdx = Cond<{}, u16, u32>>{\n  _idx :\n      CellIdx\n} fn main() {\n  size_of::<RobinHashTable<6>>\n}\n",
   "origin": "105238-1"
  },
  {
@@ -128,7 +128,7 @@
   ],
   "start_tokens": 184,
   "baseline_tokens": 92,
-  "baseline_source": "#![feature(generic_const_exprs)]\ntrait Ret { type R; }\nstruct Cond<const PRED : bool, U, V>(std::marker::PhantomData<U>,\n                                     std::marker::PhantomData<V>);\nstruct RobinHashTable<const MAX_LENGTH : usize,\n                      CellIdx = <Cond<{}, u16, u32> as Ret>::R>{\n  _idx :\n      CellIdx\n} fn main() {\n  size_of::<RobinHashTable<4>>\n}\n",
+  "baseline_source": "#![feature(generic_const_exprs)]\ntrait Ret { type R; }\nstruct Cond<const PRED : bool, U, V>(std::marker::PhantomData<U>,\n                                     std::marker::PhantomData<V>);\nstruct RobinHashTable<const MAX_LENGTH : usize,\n                      CellIdx = <Cond<{}, u16, u32> as Ret>::R>{\n  _idx :\n      CellIdx\n} fn main() {\n  size_of::<RobinHashTable<6>>\n}\n",
   "origin": "105238-2"
  },
  {
@@ -262,8 +262,8 @@
    "rustc_mir_transform/src/validate.rs"
   ],
   "start_tokens": 140,
-  "baseline_tokens": 140,
-  "baseline_source": "#![crate_type = \"lib\"]\n#![feature(repr_simd, core_intrinsics)]\n#[allow(non_camel_case_types)]\n#[derive(Clone, Copy)]\n#[repr(simd)]\nstruct i32x3([i32; 3]);\nconst _: () = { assert!(size_of::<i32x3>() == 16) };\n#[inline(always)]\nfn to_array3(a: i32x3) -> [i32; 3] {\n    a.0\n}\n#[no_mangle]\npub fn simd_add_self_then_return_array_packed(a: i32x3) -> [i32; 3] {\n    let b = unsafe { core::intrinsics::simd::simd_add(a, a) };\n    to_array3(b)\n}\n",
+  "baseline_tokens": 93,
+  "baseline_source": "\n#![feature(repr_simd, core_intrinsics)]\n\n#[derive(Clone, Copy)]\n#[repr(simd)]\nstruct i32x3([i32; 3]);\n\n\nfn to_array3(a: i32x3) -> [i32; 3] {\n    a.0\n}\n\npub fn simd_add_self_then_return_array_packed(a: i32x3) -> [i32; 3] {\n    let b = unsafe { core::intrinsics::simd::simd_add(a, a) };\n    to_array3(b)\n}\n",
   "origin": "project-to-simd-array-field"
  },
  {
@@ -493,8 +493,8 @@
    "rustc_type_ir/src/binder.rs"
   ],
   "start_tokens": 114,
-  "baseline_tokens": 57,
-  "baseline_source": "#![feature(generic_const_exprs)]\n\n\nstruct Channel<const N: usize> {\n    r: [u8; N],\n}\nstruct Dram<A, S = Channel<{  }>> {\n    ,\n    ,\n}\nstruct C<A>\n\n{\n    b: Dram<A>,\n}\n\n",
+  "baseline_tokens": 38,
+  "baseline_source": "#![feature(generic_const_exprs)]\nstruct Channel<const N : usize>;\nstruct Dram<A, S = Channel<{}>> {\n  b : Dram<A>\n}\n",
   "origin": "121963"
  },
  {
@@ -626,8 +626,8 @@
    "rustc_next_trait_solver/src/solve/assembly/structural_traits.rs"
   ],
   "start_tokens": 101,
-  "baseline_tokens": 83,
-  "baseline_source": "trait Foo {\n    type V;\n}\ntrait Callback<T: Foo>: Fn(&T, &T::V) {}\nstruct Bar<T: Foo + > {\n    callback: Box<dyn Callback<T>>,\n}\nimpl<T: Foo> Bar<dyn Callback<T>> {\n    fn event(&self) {\n        (self.callback)((), );\n    }\n}\n\n\n",
+  "baseline_tokens": 72,
+  "baseline_source": "trait Foo { type V; }\ntrait Callback<T : Foo> : Fn(T::V) {}\nstruct Bar<T : Foo>{callback : Box<dyn Callback<T>>} impl<T : Foo>\n    Bar<dyn Callback<T>> {\n  fn event(self) { (self.callback)() }\n}\n",
   "origin": "155761-1"
  },
  {

@@ -94,11 +94,11 @@ It needs [treereduce](https://github.com/langston-barrett/treereduce) and [C-Vis
 
 ## What we measured
 
-We took the 20 largest crashes that still reproduce from the `tests/crashes` folder of rustc 1.101.0. We shrank each one with treereduce and C-Vise, alone and one after the other, and kept the best result. Then a miner built on a language model, with C-Vise to finish, worked on the same 20.
+We took the 20 largest crashes that still reproduce from the `tests/crashes` folder of rustc 1.101.0. We shrank each one with treereduce and C-Vise in two ways: alone and one after the other, and then again with our own checker as their test, so they had to follow the same rules as a miner. We kept the best result. Then a miner built on a language model, with C-Vise to finish, worked on the same 20.
 
-Under the full rules above, the miner had the smaller program on **14 of 20**. On 4 of 20, C-Vise alone had drifted to a program that behaves like a different bug on other compiler versions.
+The miner had the smaller program on **14 of 20**. The free tools were as good or better on the other 6. Run without our checker, C-Vise drifted on 4 of 20 to a program that behaves like a different bug on other compiler versions.
 
-What this does not show: these are curated files, not raw reports. It was one miner. The free tools were not told about the rule on other compiler versions.
+What this does not show: these are curated files, not raw reports, and it was one miner.
 
 ## Limits
 
