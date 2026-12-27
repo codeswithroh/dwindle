@@ -5,10 +5,11 @@ import { JobRows } from "../components/JobRows";
 import { LeafTile } from "../components/LeafTile";
 import { OpenReport } from "../components/OpenReport";
 import { PayDial } from "../components/PayDial";
+import { ReportChart } from "../components/ReportChart";
 import { ShrinkScene } from "../components/ShrinkScene";
 import { WaysToMine } from "../components/WaysToMine";
 import { Wordmark } from "../components/Wordmark";
-import { jobByOrigin } from "../lib/jobs";
+import { jobByOrigin, jobs } from "../lib/jobs";
 import { bestFor, byMostSaved, useLedger } from "../lib/ledger";
 import { useScrollProgress } from "../lib/motion";
 import { REPOSITORY } from "../lib/site";
@@ -16,10 +17,12 @@ import { REPOSITORY } from "../lib/site";
 const STRIP = 9;
 const ROWS = 6;
 const STORY = "135427";
+const OPEN_REPORTS = new Set(jobs.map(({ origin }) => origin).filter((origin) => origin.startsWith("llvm-")).concat("126696", "135427", "161404"));
 
 export function Landing() {
   const { ledger } = useLedger();
   const ranked = useMemo(() => byMostSaved(ledger), [ledger]);
+  const reports = useMemo(() => ranked.filter(({ origin }) => OPEN_REPORTS.has(origin)), [ranked]);
   const strip = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   useScrollProgress(strip, (progress) => {
@@ -57,6 +60,12 @@ export function Landing() {
         <p>This is a real Rust issue. The label asking for a smaller example is still on it.</p>
       </section>
       <OpenReport job={featured} best={bestFor(featured, ledger)} />
+
+      <section className="split">
+        <h2>{reports.length} open reports, cut further than the free tools</h2>
+        <p>Each one was open at Rust or LLVM on December 27, 2026. The free tools ran with our own checker as their test, so everyone played by the same rules.</p>
+      </section>
+      <ReportChart jobs={reports} ledger={ledger} />
 
       <section className="split">
         <h2 className="thin">crashes</h2>

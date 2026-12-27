@@ -911,5 +911,95 @@
   "baseline_tokens": 39,
   "baseline_source": "struct Y {\n  void execute();\n};\ntemplate <typename A> struct Exec : Y {\n  using A ::execute;\n  using Y::execute;\n  void validate() { execute < }\n}\n",
   "origin": "llvm-174951"
+ },
+ {
+  "id": "b968ed46f204e406",
+  "source": "template <class T> concept EnumT = __is_enum(T);\nenum class E { A, B };\ntemplate <template <auto> class F, template <auto> class S>\nconstexpr bool different = true;\ntemplate <template <auto> class V>\nconstexpr bool different<V, V> = false;\ntemplate <class Kind, template <Kind> class First, template <Kind> class Second>\nconcept Equiv = different<First, Second>;\ntemplate <EnumT Kind, template <Kind> class Value>\nstruct Variant {\n  Variant() = default;\n  template <template <Kind> class Other>\n  Variant(Variant<Kind, Other>) requires Equiv<Kind, Value, Other> {}\n};\ntemplate <E> struct Val { int x; };\nstatic_assert(__is_constructible(Variant<E, Val>, Variant<E, Val> &));\n",
+  "flags": [
+   "-std=c++20"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::Sema::SubstType",
+   "queries": [
+    "clang::TemplateDeclInstantiator::VisitNonTypeTemplateParmDecl"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::Sema::SubstType",
+   "-",
+   "-",
+   "-"
+  ],
+  "start_tokens": 178,
+  "baseline_tokens": 134,
+  "baseline_source": "template <class T>\nconcept EnumT = __is_enum(T);\nenum class E;\ntemplate <template <auto> class, template <auto> class> bool different;\ntemplate <class Kind, template <Kind> class First, template <Kind> class Second>\nconcept Equiv = different<First, Second>;\ntemplate <EnumT Kind, template <Kind> class Value> struct Variant {\n  template <template <Kind> class Other>\n  Variant(Variant<Kind, Other>)\n    requires Equiv<Kind, Value, Other>;\n};\ntemplate <E> struct Val {          static_assert(__is_constructible(Variant< E, Val >, Variant< E, Val > &)",
+  "origin": "llvm-208972"
+ },
+ {
+  "id": "82970ab498ceb072",
+  "source": "namespace std {\n  struct source_location\n  {\n    struct __impl\n    {\n      const char* _M_file_name;\n      const char* _M_function_name;\n      unsigned _M_line;\n      unsigned _M_column;\n    };\n    using __builtin_ret_type = decltype(__builtin_source_location());\n    static consteval source_location\n    current(__builtin_ret_type __p = __builtin_source_location()) noexcept\n    {\n      source_location __ret;\n      __ret._M_impl = static_cast <const __impl*>(__p);\n      return __ret;\n    }\n    const __impl* _M_impl = nullptr;\n  };\n}\ntemplate<auto foo = std::source_location::current()>\nvoid fn() {}\nint main() {\n    fn();\n}\n",
+  "flags": [
+   "-std=c++26"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::CodeGen::CodeGenModule::getMangledName",
+   "queries": [
+    "clang::CodeGen::CodeGenModule::GetAddrOfFunction"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "clang::CodeGen::CodeGenModule::getMangledName"
+  ],
+  "start_tokens": 111,
+  "baseline_tokens": 94,
+  "baseline_source": "namespace std {\nstruct source_location {\n  struct __impl {\n    const char *_M_file_name;\n    const char *_M_function_name;\n    unsigned _M_line;\n    unsigned _M_column;\n  };\n  static consteval source_location current() {\n    decltype(__builtin_source_location()) __p = __builtin_source_location();\n    source_location __ret;\n    __ret._M_impl = __p;\n    return __ret;\n  }\n  const __impl *_M_impl;\n};\n} // namespace std\ntemplate <auto = std::source_location::current()> void fn();\nint main() { fn(); }\n",
+  "origin": "llvm-209095"
+ },
+ {
+  "id": "59ef390a2d841dfa",
+  "source": "template <class T>\nstruct Tester {\n   struct Inner { using T2 = int; };\n};\ntemplate <class T>\nstruct W { static Tester<T>::Inner::T2 m; };\ntemplate <class T>\nTester<T>::Inner::T2 W<T>::m = 0;\ntemplate <class U> void use() { (void)W<U>::m; }\ntemplate void use<int>();\n",
+  "flags": [
+   "-std=c++23"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::CodeGen::CodeGenTypes::ConvertTypeForMem",
+   "queries": [
+    "clang::CodeGen::CodeGenModule::GetAddrOfGlobalVar"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::CodeGen::CodeGenTypes::ConvertTypeForMem",
+   "clang::CodeGen::CodeGenTypes::ConvertTypeForMem",
+   "clang::CodeGen::CodeGenTypes::ConvertTypeForMem",
+   "clang::CodeGen::CodeGenTypes::ConvertTypeForMem"
+  ],
+  "start_tokens": 93,
+  "baseline_tokens": 46,
+  "baseline_source": "template <class> struct Tester {\n  struct Inner;\n};\ntemplate <class T> struct W {\n  static Tester<T>::Inner::T2 m;\n};\nvoid use() { W<int>::m; }\n",
+  "origin": "llvm-226886"
  }
 ]
