@@ -81,9 +81,9 @@
    "source": "auto ( * f ) ( int ( int [ 1 / ! 4 ] ) ( ) ( ) ) = 3"
   },
   "42a3c8f1d80dc489": {
-   "tokens": 25,
-   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
-   "source": "template < class A > struct E { using A :: e ; void e ( ) { e < > ; } } ;"
+   "tokens": 23,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "template < class A > struct E { using A :: e ; void e ( ) { e < } } ;"
   },
   "b968ed46f204e406": {
    "tokens": 129,
@@ -99,6 +99,11 @@
    "tokens": 40,
    "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
    "source": "template < int > struct A { struct I { typedef int U ; } ; } ; template < int T > A < T > :: I :: U m ; template int m < 0 > ;"
+  },
+  "aeff4b5e262041e4": {
+   "tokens": 50,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "void a ( auto ) { } template < class T > concept L = requires ( T x ) { [ ] ( auto ) { a ( [ ] { } ) ; } ( x ) ; } ; bool b = L < int > ;"
   }
  },
  "rounds": [
@@ -475,6 +480,43 @@
      "job": "59ef390a2d841dfa",
      "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
      "tokens": 40,
+     "reason": "accepted"
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "closes": 8754245,
+   "awards": [
+    {
+     "job_id": "42a3c8f1d80dc489",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 25,
+     "after": 23,
+     "halvings": 0.12029423371771175,
+     "source": "template < class A > struct E { using A :: e ; void e ( ) { e < } } ;"
+    },
+    {
+     "job_id": "aeff4b5e262041e4",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 63,
+     "after": 50,
+     "halvings": 0.3334237337251918,
+     "source": "void a ( auto ) { } template < class T > concept L = requires ( T x ) { [ ] ( auto ) { a ( [ ] { } ) ; } ( x ) ; } ; bool b = L < int > ;"
+    }
+   ],
+   "refused": [],
+   "results": [
+    {
+     "job": "42a3c8f1d80dc489",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 23,
+     "reason": "accepted"
+    },
+    {
+     "job": "aeff4b5e262041e4",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 50,
      "reason": "accepted"
     }
    ]
