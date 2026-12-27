@@ -81,7 +81,7 @@ export function Landing() {
           <a href={REPOSITORY}>Source</a>
           <Link href="/rounds">Rounds</Link>
           <Link href="/bench">Bench</Link>
-          <span>Running on the Bittensor testnet</span>
+          <span>Subnet 798 on the Bittensor testnet</span>
         </div>
       </footer>
     </main>

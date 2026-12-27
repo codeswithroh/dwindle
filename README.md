@@ -82,7 +82,7 @@ No wallet yet? The [bench](https://dwindle-subnet.vercel.app/bench) lets you cut
 .venv/bin/dwindle validate --wallet <name>
 ```
 
-A validator reads what was sealed at the close of the round, waits for the key to appear on chain, opens the entries, runs the checks, and sets weights. [`subnet/data/subnet.json`](subnet/data/subnet.json) holds the subnet number and the round timing. Our own validator writes each round to the [`ledger` branch](https://github.com/codeswithroh/dwindle/tree/ledger). To run one on GitHub's machines, copy [`ops/settle.yml`](ops/settle.yml) into `.github/workflows` and add the two hotkey secrets it names.
+A validator reads what was sealed at the close of the round, waits for the key to appear on chain, opens the entries, runs the checks, and sets weights. [`subnet/data/subnet.json`](subnet/data/subnet.json) holds the subnet number, 798 on testnet, and the round timing. Our own validator writes each round to the [`ledger` branch](https://github.com/codeswithroh/dwindle/tree/ledger). To run one on GitHub's machines, copy [`ops/settle.yml`](ops/settle.yml) into `.github/workflows` and add the two hotkey secrets it names.
 
 New crashes become jobs with one command, which also records what the free reducers achieve:
 
