@@ -9,6 +9,16 @@
    "tokens": 45,
    "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
    "source": "# ! [ feature ( generic_const_exprs ) ] struct B < const F : usize , const S : usize = { } > where [ ( ) ; S ] : ; fn f ( _ : B < 1 > ) { }"
+  },
+  "dee7762ef92a0a0f": {
+   "tokens": 51,
+   "miner": "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT",
+   "source": "# ! [ feature ( generic_const_exprs ) ] struct C < const P : bool > ; struct H < const M : usize , D = C < { } > > ( D ) ; fn f ( ) { size_of :: < H < 1 > > }"
+  },
+  "b8713ba960e30e4e": {
+   "tokens": 45,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "trait F { type V ; } trait C < T : F > : Fn ( T :: V ) ; fn e < T : F > ( c : dyn C < dyn C < T > > ) { c }"
   }
  },
  "rounds": [
@@ -69,6 +79,55 @@
      "miner": "5F1PM8Sz7RViD7juv4qcnWw7o7YWeg2AyoheSiN5YzXYoFox",
      "tokens": 36,
      "reason": "behaves like a different bug on other compiler versions"
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "closes": 8750645,
+   "awards": [
+    {
+     "job_id": "dee7762ef92a0a0f",
+     "miner": "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT",
+     "before": 79,
+     "after": 51,
+     "halvings": 0.6313554062056074,
+     "source": "# ! [ feature ( generic_const_exprs ) ] struct C < const P : bool > ; struct H < const M : usize , D = C < { } > > ( D ) ; fn f ( ) { size_of :: < H < 1 > > }"
+    },
+    {
+     "job_id": "b8713ba960e30e4e",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 72,
+     "after": 45,
+     "halvings": 0.6780719051126377,
+     "source": "trait F { type V ; } trait C < T : F > : Fn ( T :: V ) ; fn e < T : F > ( c : dyn C < dyn C < T > > ) { c }"
+    }
+   ],
+   "refused": [],
+   "results": [
+    {
+     "job": "dee7762ef92a0a0f",
+     "miner": "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT",
+     "tokens": 51,
+     "reason": "accepted"
+    },
+    {
+     "job": "dee7762ef92a0a0f",
+     "miner": "5E2kQKpBJ8j3v1MctfVPTq34uphBWHYWZko71NRhDk6YCUBW",
+     "tokens": 51,
+     "reason": "beaten by a smaller or earlier entry"
+    },
+    {
+     "job": "43e4c911b0f6a264",
+     "miner": "5H9UEnhfFMUkPKqtWkrXEpdwACxqJECvGGEKV1ZzZaWxwiWx",
+     "tokens": 46,
+     "reason": "not smaller than the best known program"
+    },
+    {
+     "job": "b8713ba960e30e4e",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 45,
+     "reason": "accepted"
     }
    ]
   }
