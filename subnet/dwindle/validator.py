@@ -25,7 +25,7 @@ def settle(jobs, ledger, submissions):
 async def settle_round(chain, wallet, round_, jobs, ledger, burn_uid):
     await chain.wait(round_.closes)
     uids = await chain.uids()
-    sealed = await chain.sealed_blocks(uids, round_.closes)
+    sealed = await chain.sealed(uids, round_.closes)
     await chain.wait(round_.settles)
     submissions, refused = open_reveals(round_, await chain.reveals(sealed))
     awards, results = await asyncio.to_thread(settle, jobs, ledger, submissions)

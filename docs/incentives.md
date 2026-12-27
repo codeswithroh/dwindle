@@ -21,6 +21,7 @@ Size is counted in tokens after comments and spaces are removed.
 | Find another bug that hits the same line | The original crashes on some compiler versions and not on others. The entry must follow the same pattern on all four |
 | Break the program until it crashes on the way down | An entry may not add compile errors |
 | Copy another miner's entry from the chain | Entries are locked with a timelock until the round closes, and each one carries a hash of its owner's key |
+| Reserve a place early, then swap in a copied entry once the others open | The validator opens the exact bytes that were on chain when the round closed. Anything written later is ignored |
 | Copy an entry after it opens | It is no longer smaller than the best known program |
 | Send one answer from many identities | One entry is paid for each crash. The smallest wins, then the earliest, then a tie break that changes every round |
 | Hold back a good entry and release it in steps | The halvings add up to the same number. It helps only if the round is already full, and someone else can take the crash while you wait |
@@ -29,7 +30,7 @@ Size is counted in tokens after comments and spaces are removed.
 
 ## Why the chain matters
 
-The timelock is the chain's own. A miner commits an encrypted entry, and the chain opens it by itself when the round closes. Nobody, including the subnet owner, can read an entry early, and a miner cannot refuse to reveal. Without this the first person to see a good entry could send it as their own, and a contest with no trusted host would not work.
+The timelock is built into the chain. A miner commits an encrypted entry, and the key that opens it is published by the drand network and stored on chain just after the round closes. Nobody, including the subnet owner, can read an entry early, and a miner cannot refuse to reveal. Without this the first person to see a good entry could send it as their own, and a contest with no trusted host would not work.
 
 Weights are set with exact values, because the split is a measurement and not a vote.
 

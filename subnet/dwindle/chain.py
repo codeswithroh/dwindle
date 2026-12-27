@@ -2,7 +2,9 @@ from dataclasses import dataclass
 import time
 
 import bittensor as bt
+import bittensor_core
 from bittensor import timelock
+from bittensor._generated import storage
 from bittensor.intents import BurnedRegister, SetChannelCommitment, SetHyperparameter, SetWeights
 
 CHANNELS = 4
@@ -11,14 +13,45 @@ PROTECTED_WINDOW = "protected weights window"
 
 
 @dataclass(frozen=True)
+class Sealed:
+    hotkey: str
+    committed_at: int
+    ciphertext: bytes
+    reveal_round: int
+
+
+@dataclass(frozen=True)
 class Reveal:
     hotkey: str
     committed_at: int
-    payload: bytes
+    payload: bytes | None
 
 
-def _bytes(text):
-    return bytes.fromhex(text[2:]) if text.startswith("0x") else text.encode()
+def _bytes(value):
+    if isinstance(value, str):
+        return bytes.fromhex(value.removeprefix("0x"))
+    return bytes(value)
+
+
+def _compact(length):
+    if length < 1 << 6:
+        return (length << 2).to_bytes(1, "little")
+    if length < 1 << 14:
+        return (length << 2 | 1).to_bytes(2, "little")
+    return (length << 2 | 2).to_bytes(4, "little")
+
+
+def _envelope(entry):
+    return _compact(len(entry.ciphertext)) + entry.ciphertext + entry.reveal_round.to_bytes(8, "little")
+
+
+def unlock(entry, signature):
+    for envelope in (entry.ciphertext, _envelope(entry)):
+        try:
+            return bytes(bittensor_core.decrypt_with_signature(envelope, signature.hex()))
+        except (ValueError, RuntimeError):
+            continue
+    return None
 
 
 class Chain:
@@ -52,23 +85,27 @@ class Chain:
         )
         (await self.client.execute(intent, wallet)).raise_for_failure()
 
-    async def sealed_blocks(self, hotkeys, block):
-        found = {}
+    async def sealed(self, hotkeys, block):
+        found = []
         for hotkey in hotkeys:
             for channel in range(CHANNELS):
                 record = await self._read(hotkey, channel, block)
-                if record and record.block:
-                    found[hotkey, channel] = record.block
+                for field in record.fields if record else []:
+                    lock = field.get("TimelockEncrypted")
+                    if lock:
+                        found.append(Sealed(hotkey, record.block, _bytes(lock["encrypted"]), int(lock["reveal_round"])))
         return found
 
     async def reveals(self, sealed):
-        opened = []
-        for (hotkey, channel), committed_at in sealed.items():
-            record = await self._read(hotkey, channel)
-            fresh = [entry for entry in (record.revealed if record else []) if entry["block"] >= committed_at]
-            if fresh:
-                opened.append(Reveal(hotkey, committed_at, _bytes(fresh[-1]["data"])))
-        return opened
+        signatures = {number: await self._signature(number) for number in {entry.reveal_round for entry in sealed}}
+        return [
+            Reveal(entry.hotkey, entry.committed_at, signature and unlock(entry, signature))
+            for entry in sealed for signature in [signatures[entry.reveal_round]]
+        ]
+
+    async def _signature(self, number):
+        pulse = await self.client.query(storage.Drand.Pulses, [number])
+        return _bytes(pulse["signature"]) if pulse else None
 
     async def configure(self, wallet, settings):
         for name, value in settings.items():
@@ -101,5 +138,3 @@ class Chain:
         return await self.client.identity.channel_commitment(
             self.netuid, channel=channel, hotkey_ss58=hotkey, block=block,
         )
-
-

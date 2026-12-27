@@ -39,6 +39,9 @@ def open_reveals(round_, reveals):
         if not round_.opens <= reveal.committed_at <= round_.closes:
             refused.append((reveal.hotkey, "committed outside the round"))
             continue
+        if reveal.payload is None:
+            refused.append((reveal.hotkey, "still locked when the round was settled"))
+            continue
         try:
             job_id, source = unpack(reveal.payload, reveal.hotkey)
         except BadPayload as error:

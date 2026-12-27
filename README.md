@@ -38,8 +38,8 @@ sequenceDiagram
     participant V as Validator
     M->>M: Shrink a program, check it locally
     M->>C: Seal it with a timelock
-    Note over C: Round closes, the chain opens every entry
-    V->>C: Read who sealed what, and when
+    Note over C: Round closes, then the key to every entry appears on chain
+    V->>C: Read what was sealed at the close, and open it
     V->>V: Run four compiler versions in a sandbox
     V->>C: Set weights, publish the ledger
 ```
@@ -82,7 +82,7 @@ No wallet yet? The [bench](https://dwindle-subnet.vercel.app/bench) lets you cut
 .venv/bin/dwindle validate --wallet <name>
 ```
 
-A validator reads the sealed entries at the close of the round, waits for the chain to open them, runs the checks, and sets weights. [`subnet/data/subnet.json`](subnet/data/subnet.json) holds the subnet number and the round timing. Our own validator runs from [a scheduled workflow](.github/workflows/settle.yml), so its logs are public, and it writes each round to the [`ledger` branch](https://github.com/codeswithroh/dwindle/tree/ledger).
+A validator reads what was sealed at the close of the round, waits for the key to appear on chain, opens the entries, runs the checks, and sets weights. [`subnet/data/subnet.json`](subnet/data/subnet.json) holds the subnet number and the round timing. Our own validator runs from [a scheduled workflow](.github/workflows/settle.yml), so its logs are public, and it writes each round to the [`ledger` branch](https://github.com/codeswithroh/dwindle/tree/ledger).
 
 New crashes become jobs with one command, which also records what the free reducers achieve:
 
