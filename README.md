@@ -96,7 +96,7 @@ It needs [treereduce](https://github.com/langston-barrett/treereduce) and [C-Vis
 
 ### Open bug reports
 
-Three issues that were open in the Rust repository on 27 December 2026. Sizes are in tokens, and every number follows the same rules as a miner's entry.
+Three issues that were open in the Rust repository on 27 December 2026, paid in round 3 on testnet. Sizes are in tokens, and every number follows the same rules as a miner's entry.
 
 | Issue | As reported | Best free tool | Our miner |
 | --- | --- | --- | --- |

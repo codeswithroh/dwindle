@@ -9,6 +9,56 @@
    "tokens": 45,
    "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
    "source": "# ! [ feature ( generic_const_exprs ) ] struct B < const F : usize , const S : usize = { } > where [ ( ) ; S ] : ; fn f ( _ : B < 1 > ) { }"
+  },
+  "dee7762ef92a0a0f": {
+   "tokens": 51,
+   "miner": "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT",
+   "source": "# ! [ feature ( generic_const_exprs ) ] struct C < const P : bool > ; struct H < const M : usize , D = C < { } > > ( D ) ; fn f ( ) { size_of :: < H < 1 > > }"
+  },
+  "b8713ba960e30e4e": {
+   "tokens": 45,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "trait F { type V ; } trait C < T : F > : Fn ( T :: V ) ; fn e < T : F > ( c : dyn C < dyn C < T > > ) { c }"
+  },
+  "80e4c6fc1685f28b": {
+   "tokens": 44,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "# ! [ feature ( generic_const_exprs ) ] struct V < const M : usize , const N : usize = { } > where [ ( ) ; N ] : ; fn f0 { V :: < 1 > :: n0 }"
+  },
+  "9d1b8be9faad8e51": {
+   "tokens": 134,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "# ! [ feature ( unsize , dispatch_from_dyn , arbitrary_self_types ) ] use std :: { marker :: Unsize , ops :: * } ; # [ repr ( align ( 16 ) ) ] struct P < T : ? Sized > ( * const T ) ; impl < T : ? Sized + Unsize < U > , U : ? Sized > DispatchFromDyn < P < U > > for P < T > { } impl < T : ? Sized > Receiver for P < T > { type Target = T ; } trait A { fn f ( self : P < Self > ) ; } pub fn g ( p : P < dyn A > ) { p . f ( ) }"
+  },
+  "78d559ab483148d8": {
+   "tokens": 62,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "# ! [ feature ( non_lifetime_binders ) ] trait A { type G < T > ; } trait B : A where for < T > Self :: G < T > : B { fn b ( self ) ; fn z ( g : Self :: G < u8 > ) { g . b ( ) } }"
+  },
+  "6f242cc7db6e386e": {
+   "tokens": 44,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "# ! [ feature ( generic_const_exprs ) ] const D : usize = 1 ; trait T < const S : usize = D > where [ u8 ; S ] : { } fn f ( _ : impl T ) { }"
+  },
+  "43e4c911b0f6a264": {
+   "tokens": 33,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "# ! [ feature ( generic_const_exprs ) ] const D : usize = 1 ; struct B < const M : usize = D > where [ u8 ; M ] : ;"
+  },
+  "e2181934792b4ff5": {
+   "tokens": 86,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "# ! [ feature ( generic_const_exprs ) ] fn c < const N : usize > ( _ : [ u8 ; N ] ) -> [ u8 ; 1 + N ] { loop { } } fn g < const N : usize > ( ) -> [ u8 ; 1 + ( N + 1 ) ] { c ( [ 0 ; N + 1 ] ) } fn main ( ) { g :: < 0 > ( ) ; }"
+  },
+  "ee32c6f539971b46": {
+   "tokens": 115,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "trait G < 'a > { type I ; } trait L { type I ; } impl < F : for < 'a > G < 'a > > L for F { type I = * const dyn for < 'b > G < 'b , I = < F as G < 'b > > :: I > ; } impl < 'a , F : Fn ( & 'a u8 ) -> O , O > G < 'a > for F { type I = O ; } fn f ( _ : < fn ( & u8 ) -> & u8 as L > :: I ) { }"
+  },
+  "08a52ebcbcfbfacb": {
+   "tokens": 194,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "struct W < T > ( T ) ; trait Id { type O ; } impl < T > Id for T { type O = u16 ; } trait P { } impl < 'c > P for & 'c W < fn ( < & & 'c u64 as Id > :: O ) > { } trait J { } impl < T : P > J for T { } trait S { type A ; } impl < X > S for X where for < 'd > & 'd W < X > : J { type A = u8 ; } impl < Z : Fn ( u16 ) > S for Z { type A = i32 ; } fn p < T > ( ) -> < T as S > :: A where for < 'a > & 'a W < T > : J { 1 } fn q < T > ( ) where for < 'a > & 'a W < T > : J { p ( ) ; } fn main ( ) { q ( ) }"
   }
  },
  "rounds": [
@@ -71,6 +121,196 @@
      "reason": "behaves like a different bug on other compiler versions"
     }
    ]
+  },
+  {
+   "index": 1,
+   "closes": 8750645,
+   "awards": [
+    {
+     "job_id": "dee7762ef92a0a0f",
+     "miner": "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT",
+     "before": 79,
+     "after": 51,
+     "halvings": 0.6313554062056074,
+     "source": "# ! [ feature ( generic_const_exprs ) ] struct C < const P : bool > ; struct H < const M : usize , D = C < { } > > ( D ) ; fn f ( ) { size_of :: < H < 1 > > }"
+    },
+    {
+     "job_id": "b8713ba960e30e4e",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 72,
+     "after": 45,
+     "halvings": 0.6780719051126377,
+     "source": "trait F { type V ; } trait C < T : F > : Fn ( T :: V ) ; fn e < T : F > ( c : dyn C < dyn C < T > > ) { c }"
+    }
+   ],
+   "refused": [],
+   "results": [
+    {
+     "job": "dee7762ef92a0a0f",
+     "miner": "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT",
+     "tokens": 51,
+     "reason": "accepted"
+    },
+    {
+     "job": "dee7762ef92a0a0f",
+     "miner": "5E2kQKpBJ8j3v1MctfVPTq34uphBWHYWZko71NRhDk6YCUBW",
+     "tokens": 51,
+     "reason": "beaten by a smaller or earlier entry"
+    },
+    {
+     "job": "43e4c911b0f6a264",
+     "miner": "5H9UEnhfFMUkPKqtWkrXEpdwACxqJECvGGEKV1ZzZaWxwiWx",
+     "tokens": 46,
+     "reason": "not smaller than the best known program"
+    },
+    {
+     "job": "b8713ba960e30e4e",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 45,
+     "reason": "accepted"
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "closes": 8751545,
+   "awards": [
+    {
+     "job_id": "80e4c6fc1685f28b",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 55,
+     "after": 44,
+     "halvings": 0.32192809488736235,
+     "source": "# ! [ feature ( generic_const_exprs ) ] struct V < const M : usize , const N : usize = { } > where [ ( ) ; N ] : ; fn f0 { V :: < 1 > :: n0 }"
+    },
+    {
+     "job_id": "9d1b8be9faad8e51",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 158,
+     "after": 134,
+     "halvings": 0.2376915577193306,
+     "source": "# ! [ feature ( unsize , dispatch_from_dyn , arbitrary_self_types ) ] use std :: { marker :: Unsize , ops :: * } ; # [ repr ( align ( 16 ) ) ] struct P < T : ? Sized > ( * const T ) ; impl < T : ? Sized + Unsize < U > , U : ? Sized > DispatchFromDyn < P < U > > for P < T > { } impl < T : ? Sized > Receiver for P < T > { type Target = T ; } trait A { fn f ( self : P < Self > ) ; } pub fn g ( p : P < dyn A > ) { p . f ( ) }"
+    },
+    {
+     "job_id": "78d559ab483148d8",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 85,
+     "after": 62,
+     "halvings": 0.4551946257508264,
+     "source": "# ! [ feature ( non_lifetime_binders ) ] trait A { type G < T > ; } trait B : A where for < T > Self :: G < T > : B { fn b ( self ) ; fn z ( g : Self :: G < u8 > ) { g . b ( ) } }"
+    },
+    {
+     "job_id": "6f242cc7db6e386e",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 56,
+     "after": 44,
+     "halvings": 0.3479233034203068,
+     "source": "# ! [ feature ( generic_const_exprs ) ] const D : usize = 1 ; trait T < const S : usize = D > where [ u8 ; S ] : { } fn f ( _ : impl T ) { }"
+    },
+    {
+     "job_id": "43e4c911b0f6a264",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 46,
+     "after": 33,
+     "halvings": 0.47916783669855956,
+     "source": "# ! [ feature ( generic_const_exprs ) ] const D : usize = 1 ; struct B < const M : usize = D > where [ u8 ; M ] : ;"
+    }
+   ],
+   "refused": [
+    {
+     "miner": "5EHsZmfDD4DBTJFy2XdkugJWRHja6DnfTcK9HLE4yoTt2egp",
+     "reason": "payload was sealed by another miner"
+    }
+   ],
+   "results": [
+    {
+     "job": "80e4c6fc1685f28b",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 44,
+     "reason": "accepted"
+    },
+    {
+     "job": "9d1b8be9faad8e51",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 134,
+     "reason": "accepted"
+    },
+    {
+     "job": "78d559ab483148d8",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 62,
+     "reason": "accepted"
+    },
+    {
+     "job": "6f242cc7db6e386e",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 44,
+     "reason": "accepted"
+    },
+    {
+     "job": "43e4c911b0f6a264",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 33,
+     "reason": "accepted"
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "closes": 8752445,
+   "awards": [
+    {
+     "job_id": "e2181934792b4ff5",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 599,
+     "after": 86,
+     "halvings": 2.8001474380866878,
+     "source": "# ! [ feature ( generic_const_exprs ) ] fn c < const N : usize > ( _ : [ u8 ; N ] ) -> [ u8 ; 1 + N ] { loop { } } fn g < const N : usize > ( ) -> [ u8 ; 1 + ( N + 1 ) ] { c ( [ 0 ; N + 1 ] ) } fn main ( ) { g :: < 0 > ( ) ; }"
+    },
+    {
+     "job_id": "ee32c6f539971b46",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 337,
+     "after": 115,
+     "halvings": 1.5511147302374833,
+     "source": "trait G < 'a > { type I ; } trait L { type I ; } impl < F : for < 'a > G < 'a > > L for F { type I = * const dyn for < 'b > G < 'b , I = < F as G < 'b > > :: I > ; } impl < 'a , F : Fn ( & 'a u8 ) -> O , O > G < 'a > for F { type I = O ; } fn f ( _ : < fn ( & u8 ) -> & u8 as L > :: I ) { }"
+    },
+    {
+     "job_id": "08a52ebcbcfbfacb",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 373,
+     "after": 194,
+     "halvings": 0.9431189780681102,
+     "source": "struct W < T > ( T ) ; trait Id { type O ; } impl < T > Id for T { type O = u16 ; } trait P { } impl < 'c > P for & 'c W < fn ( < & & 'c u64 as Id > :: O ) > { } trait J { } impl < T : P > J for T { } trait S { type A ; } impl < X > S for X where for < 'd > & 'd W < X > : J { type A = u8 ; } impl < Z : Fn ( u16 ) > S for Z { type A = i32 ; } fn p < T > ( ) -> < T as S > :: A where for < 'a > & 'a W < T > : J { 1 } fn q < T > ( ) where for < 'a > & 'a W < T > : J { p ( ) ; } fn main ( ) { q ( ) }"
+    }
+   ],
+   "refused": [],
+   "results": [
+    {
+     "job": "e2181934792b4ff5",
+     "miner": "5FyXJWJk6tXKrRH5WLuNbcXNxdFuJpMcS8pUBBVTvpWvJaZa",
+     "tokens": 6,
+     "reason": "does not crash"
+    },
+    {
+     "job": "e2181934792b4ff5",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 86,
+     "reason": "accepted"
+    },
+    {
+     "job": "ee32c6f539971b46",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 115,
+     "reason": "accepted"
+    },
+    {
+     "job": "08a52ebcbcfbfacb",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 194,
+     "reason": "accepted"
+    }
+   ]
   }
  ],
  "netuid": 798,
@@ -82,6 +322,7 @@
   "5F1PM8Sz7RViD7juv4qcnWw7o7YWeg2AyoheSiN5YzXYoFox": "our impostor",
   "5H9UEnhfFMUkPKqtWkrXEpdwACxqJECvGGEKV1ZzZaWxwiWx": "our golfer",
   "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT": "our crowd, first",
-  "5E2kQKpBJ8j3v1MctfVPTq34uphBWHYWZko71NRhDk6YCUBW": "our crowd, second"
+  "5E2kQKpBJ8j3v1MctfVPTq34uphBWHYWZko71NRhDk6YCUBW": "our crowd, second",
+  "5FyXJWJk6tXKrRH5WLuNbcXNxdFuJpMcS8pUBBVTvpWvJaZa": "our forger"
  }
 }

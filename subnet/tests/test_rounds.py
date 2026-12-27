@@ -4,6 +4,7 @@ import pytest
 from dwindle.chain import Reveal, Sealed, unlock
 from dwindle.codec import pack
 from dwindle.rounds import Schedule, open_reveals
+from dwindle.validator import next_round
 
 ROUND = Schedule(start=1_000, length=100, reveal_gap=15).at(1_050)
 JOB = "ab" * 8
@@ -32,3 +33,22 @@ def test_wrong_beacon_signature_opens_nothing():
     sealed = timelock.encrypt(b"secret", reveal_in=60)
     entry = Sealed("miner", 1_020, sealed.encrypted, sealed.reveal_round)
     assert unlock(entry, bytes(48)) is None
+
+
+class Settled(set):
+    def settled(self, index):
+        return index in self
+
+
+@pytest.mark.parametrize("block, settled, expected", [
+    (1_050, [], 0),
+    (1_110, [0], 1),
+    (1_110, [], 0),
+    (1_190, [0, 1], 2),
+])
+def test_a_late_validator_settles_the_round_it_missed(block, settled, expected):
+    assert next_round(Schedule(start=1_000, length=100, reveal_gap=15), block, Settled(settled)).index == expected
+
+
+def test_a_round_whose_state_is_gone_is_left_alone():
+    assert next_round(Schedule(start=0, length=900, reveal_gap=15), 1_300, Settled()).index == 1
