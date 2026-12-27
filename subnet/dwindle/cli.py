@@ -4,6 +4,7 @@ import asyncio
 import logging
 
 from . import miner, validator
+from .audit import audit
 from .chain import Chain
 from .ledger import Ledger, load_jobs
 from .rounds import Schedule
@@ -51,6 +52,21 @@ async def _validate(options, settings):
         )
 
 
+async def _audit(options, settings):
+    public = _known_ledger(options, settings)
+    async with Chain(settings.network, settings.netuid) as chain:
+        report = await audit(chain, _schedule(settings), options.round, load_jobs(options.jobs), public, settings.burn_uid)
+    for award in report.awards:
+        print(f"paid     {award.miner}  {award.before} to {award.after} tokens")
+    for hotkey, reason in [*report.refused, *((r["miner"], r["reason"]) for r in report.results if r["reason"] != "accepted")]:
+        print(f"refused  {hotkey}  {reason}")
+    print(f"weights recomputed here  {report.recomputed}")
+    print(f"weights on the chain     {report.on_chain}")
+    if not report.agrees:
+        raise SystemExit(f"round {report.index} does NOT match the chain")
+    print(f"round {report.index} matches the chain")
+
+
 async def _jobs(options, settings):
     ledger = _known_ledger(options, settings)
     for job in load_jobs(options.jobs).values():
@@ -85,6 +101,10 @@ def _parser():
     mine.add_argument("program", type=Path)
     mine.add_argument("--channel", type=int, default=0)
     mine.set_defaults(run=_mine)
+
+    check = commands.add_parser("audit", help="replay a settled round and compare it with the chain")
+    check.add_argument("round", type=int)
+    check.set_defaults(run=_audit)
 
     validate = commands.add_parser("validate", parents=[wallet], help="settle rounds and set weights")
     validate.add_argument("--rounds", type=int)

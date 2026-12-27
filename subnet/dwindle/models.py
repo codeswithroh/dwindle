@@ -2,12 +2,8 @@ from dataclasses import asdict, dataclass, field
 import hashlib
 import json
 
-
-@dataclass(frozen=True)
-class Crash:
-    site: str
-    queries: tuple[str, ...]
-    errors: int
+from .compilers import compiler
+from .crash import Crash
 
 
 @dataclass(frozen=True)
@@ -21,6 +17,10 @@ class Job:
     baseline_tokens: int
     baseline_source: str
     origin: str = ""
+
+    @property
+    def language(self):
+        return compiler(self.toolchains[0]).LANGUAGE
 
     @property
     def id(self):

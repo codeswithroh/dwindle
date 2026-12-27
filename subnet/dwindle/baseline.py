@@ -6,12 +6,12 @@ import subprocess
 import sys
 import tempfile
 
-from .crash import site_file
-from .lexer import count
+from .compilers import compiler
+from .lexer import CPP, RUST, count
 from .models import Job
-from .verifier import crash_pattern, observe, verify
+from .sandbox import observe
+from .verifier import crash_pattern, landmark, verify
 
-CHECK_FILE = "x.rs"
 REDUCER_TIMEOUT = 1_800
 
 
@@ -23,7 +23,7 @@ def _check_command(job_file):
     return [sys.executable, "-I", "-m", "dwindle.check", str(job_file)]
 
 
-def _treereduce(workdir, source, job_file, environment):
+def _treereduce(workdir, source, job_file, environment, job):
     target = workdir / "tree.rs"
     subprocess.run(
         ["treereduce-rust", "-q", "-q", "-j", "1", "--slow", "-s", str(source), "-o", str(target), "--",
@@ -33,28 +33,32 @@ def _treereduce(workdir, source, job_file, environment):
     return target if target.exists() else source
 
 
-def _cvise(workdir, source, job_file, environment):
+def _cvise(workdir, source, job_file, environment, job):
+    check_file = compiler(job.toolchains[0]).FILE
     area = workdir / "cvise"
     area.mkdir()
-    shutil.copy(source, area / CHECK_FILE)
+    shutil.copy(source, area / check_file)
     script = area / "check.sh"
     command = " ".join(_check_command(job_file))
-    script.write_text(f"#!/bin/sh\nexec {command} {CHECK_FILE}\n")
+    script.write_text(f"#!/bin/sh\nexec {command} {check_file}\n")
     script.chmod(0o755)
     subprocess.run(
-        ["cvise", "--n", "1", "--no-timing", "./check.sh", CHECK_FILE],
+        ["cvise", "--n", "1", "--no-timing", "./check.sh", check_file],
         cwd=area, env=environment, capture_output=True, timeout=REDUCER_TIMEOUT,
     )
-    return area / CHECK_FILE
+    return area / check_file
 
 
 def describe(source, flags, toolchains, origin=""):
     crash = observe(source, toolchains[0], flags)
     if crash is None:
-        raise NotReproducible(f"{origin or 'program'} does not crash rustc {toolchains[0]}")
-    tokens = count(source)
-    pattern = (site_file(crash), *crash_pattern(source, toolchains[1:], flags))
+        raise NotReproducible(f"{origin or 'program'} does not crash {compiler(toolchains[0]).NAME} {toolchains[0]}")
+    tokens = count(source, compiler(toolchains[0]).LANGUAGE)
+    pattern = (landmark(crash, toolchains[0]), *crash_pattern(source, toolchains[1:], flags))
     return Job(source, tuple(flags), tuple(toolchains), crash, pattern, tokens, tokens, source, origin)
+
+
+_REDUCERS = {RUST: (_treereduce, _cvise), CPP: (_cvise,)}
 
 
 def with_baseline(job):
@@ -65,8 +69,8 @@ def with_baseline(job):
         original.write_text(job.source)
         job_file.write_text(json.dumps(job.to_dict()))
         environment = dict(os.environ)
-        for reducer in (_treereduce, _cvise):
-            candidate = reducer(workdir, original, job_file, environment).read_text()
-            if verify(candidate, job, count(best)).accepted:
+        for reducer in _REDUCERS[job.language]:
+            candidate = reducer(workdir, original, job_file, environment, job).read_text()
+            if verify(candidate, job, count(best, job.language)).accepted:
                 best = candidate
-    return Job.from_dict({**job.to_dict(), "baseline_tokens": count(best), "baseline_source": best})
+    return Job.from_dict({**job.to_dict(), "baseline_tokens": count(best, job.language), "baseline_source": best})

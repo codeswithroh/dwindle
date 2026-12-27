@@ -9,11 +9,11 @@ WEIGHT_SCALE = 65_535
 BEATEN = "beaten by a smaller or earlier entry"
 
 
-def _ranked(submissions):
+def _ranked(submissions, language):
     sized = []
     for entry in submissions:
         try:
-            sized.append((count(entry.source), entry.order, entry))
+            sized.append((count(entry.source, language), entry.order, entry))
         except LexError:
             continue
     return sorted(sized, key=lambda item: item[:2])
@@ -21,7 +21,7 @@ def _ranked(submissions):
 
 def settle_job(job, submissions, best_tokens, check=verify):
     award, verdicts = None, {}
-    for tokens, _, entry in _ranked(submissions):
+    for tokens, _, entry in _ranked(submissions, job.language):
         if award:
             verdicts.setdefault(entry.miner, Verdict(False, BEATEN, tokens))
             continue

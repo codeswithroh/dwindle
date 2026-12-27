@@ -1,7 +1,6 @@
 import hashlib
 import zlib
 
-from .lexer import tokenize
 
 VERSION = b"\x01"
 OWNER_BYTES = 6
@@ -13,10 +12,6 @@ MAX_UNPACKED_BYTES = 64_000
 
 class BadPayload(ValueError):
     pass
-
-
-def normalize(source):
-    return " ".join(tokenize(source))
 
 
 def _seal_owner(hotkey):
