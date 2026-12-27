@@ -1,23 +1,35 @@
 import { ArrowCounterClockwise, ArrowUpRight, CheckCircle, CircleNotch, Lightning, PencilSimple, Plus, Scissors, XCircle } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { compilerFor } from "../lib/compilers";
+import { CopyButton } from "../components/CopyButton";
+import { compilerFor, compilers } from "../lib/compilers";
 import { check, explorerUrl, landmark, versionName, type CheckResult } from "../lib/godbolt";
 import { issueUrl, jobById, jobName, jobs, runsInBrowser, type Job } from "../lib/jobs";
 import { layout, render } from "../lib/layout";
 import { bestFor, byMostSaved, minerName, useLedger, type Ledger } from "../lib/ledger";
+import { bugReport } from "../lib/report";
 import { ownJobs } from "../lib/ownJobs";
 import { LexError, tokenize } from "../lib/lexer";
 import { fontWeight, halvings } from "../lib/pay";
 
+const CROWDED_FROM = 0.6;
+
 type Status = { kind: "idle" } | { kind: "running" } | { kind: "failed"; message: string } | { kind: "done"; result: CheckResult };
 
 function JobPicker({ current, ledger }: { current: Job; ledger: Ledger }) {
+  const [language, setLanguage] = useState<string | null>(null);
   const most = Math.max(...jobs.map((job) => job.start_tokens));
+  const shown = [...ownJobs(), ...byMostSaved(ledger)].filter((job) => language === null || compilerFor(job.toolchains).language === language);
   return (
     <aside className="picker" aria-label="Crashes">
       <Link href="/send" className="picker-send" title="Check a crash of your own and shrink it here"><Plus size={18} weight="bold" /> Your crash</Link>
-      {[...ownJobs(), ...byMostSaved(ledger)].map((job) => {
+      <div className="segmented picker-filter" role="group" aria-label="Show">
+        <button type="button" aria-pressed={language === null} onClick={() => setLanguage(null)} title="Every crash">All</button>
+        {compilers.map((compiler) => (
+          <button key={compiler.name} type="button" aria-pressed={language === compiler.language} onClick={() => setLanguage(compiler.language)} title={`Only ${compiler.name} crashes`}>{compiler.label}</button>
+        ))}
+      </div>
+      {shown.map((job) => {
         const best = bestFor(job, ledger);
         return (
           <Link key={job.id} href={`/bench/${job.id}`} className={job.id === current.id ? "is-here" : ""} title={`${job.start_tokens} tokens reported, ${best.tokens} now`}>
@@ -85,7 +97,7 @@ function CutBoard({ tokens, onCut }: { tokens: string[]; onCut: (from: number, t
   );
 }
 
-function VerdictLine({ job, status, size, best }: { job: Job; status: Status; size: number; best: number }) {
+function VerdictLine({ job, status, source, size, best }: { job: Job; status: Status; source: string; size: number; best: number }) {
   if (status.kind === "idle") return <p className="verdict">Cut something, then crash it. Compiler Explorer runs the real compilers.</p>;
   if (status.kind === "running") return <p className="verdict"><CircleNotch className="spin" size={22} /> Running {job.toolchains.length} compilers</p>;
   if (status.kind === "failed") return <p className="verdict is-bad"><XCircle size={22} weight="fill" /> {status.message}</p>;
@@ -93,9 +105,10 @@ function VerdictLine({ job, status, size, best }: { job: Job; status: Status; si
   if (verdict !== "same") return <p className="verdict is-bad"><XCircle size={22} weight="fill" /> {explanation}</p>;
   const gain = halvings(best, size);
   return (
-    <p className="verdict is-good">
+    <div className="verdict is-good">
       <CheckCircle size={22} weight="fill" /> {explanation} {gain > 0 ? <b>{best - size} smaller than the best known. Worth {gain.toFixed(2)} halvings.</b> : `The best known is ${best}.`}
-    </p>
+      {size < job.start_tokens && <CopyButton text={bugReport(job, source, size)} label="Copy for the bug report" title="Copies a comment with the program, where it crashes and a link to run it" />}
+    </div>
   );
 }
 
@@ -115,6 +128,7 @@ function Workbench({ job, ledger }: { job: Job; ledger: Ledger }) {
     }
   }, [source, job]);
   const compiler = compilerFor(job.toolchains);
+  const crowded = !best.miner && best.tokens / job.start_tokens > CROWDED_FROM;
   const inBrowser = runsInBrowser(job);
 
   useEffect(() => { localStorage.setItem(storageKey, source); }, [storageKey, source]);
@@ -150,7 +164,7 @@ function Workbench({ job, ledger }: { job: Job; ledger: Ledger }) {
           <span className="bench-fill" style={{ width: `${(tokens.length / job.start_tokens) * 100}%` }} />
           <button type="button" style={{ left: `${(best.tokens / job.start_tokens) * 100}%` }} title={`Load the best known program (${best.miner ? minerName(best.miner, ledger) : "free tools"})`} onClick={() => update(render(tokenize(best.source, job)))}>best {best.tokens}</button>
           {best.miner && <button type="button" className="low" style={{ left: `${(job.baseline_tokens / job.start_tokens) * 100}%` }} title="Load what the free tools found" onClick={() => update(render(tokenize(job.baseline_source, job)))}>free tools {job.baseline_tokens}</button>}
-          <button type="button" className="end" style={{ left: "100%" }} title="Load the program as it was reported" onClick={() => update(render(tokenize(job.source, job)))}>reported {job.start_tokens}</button>
+          <button type="button" className={crowded ? "end low" : "end"} style={{ left: "100%" }} title="Load the program as it was reported" onClick={() => update(render(tokenize(job.source, job)))}>reported {job.start_tokens}</button>
         </div>
       </header>
       <div className="bench-tools">
@@ -176,7 +190,7 @@ function Workbench({ job, ledger }: { job: Job; ledger: Ledger }) {
           </button>
         </div>
       </div>
-      <div aria-live="polite">{problem ? <p className="verdict is-bad"><XCircle size={22} weight="fill" /> {problem}</p> : <VerdictLine job={job} status={status} size={tokens.length} best={best.tokens} />}</div>
+      <div aria-live="polite">{problem ? <p className="verdict is-bad"><XCircle size={22} weight="fill" /> {problem}</p> : <VerdictLine job={job} status={status} source={source} size={tokens.length} best={best.tokens} />}</div>
     </section>
   );
 }

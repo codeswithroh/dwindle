@@ -3,7 +3,7 @@ import type { Job } from "./jobs";
 
 const API = "https://godbolt.org/api/compiler";
 const ANSI = /\u001b\[[0-9;]*[mK]/g;
-const NO_CRASH = "-";
+export const NO_CRASH = "-";
 
 type Program = Pick<Job, "toolchains" | "flags">;
 

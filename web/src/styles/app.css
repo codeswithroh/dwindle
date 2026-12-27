@@ -40,7 +40,7 @@
 
 .bench-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; margin-top: 14px; }
 .bench-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.verdict { display: flex; align-items: center; gap: 6px 10px; min-height: 58px; margin-top: 12px; font-size: 19px; font-weight: 550; color: var(--slate); }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 58px; margin-top: 12px; font-size: 19px; font-weight: 550; color: var(--slate); }
 .verdict svg { flex: none; }
 .verdict.is-good { color: var(--good); }
 .verdict.is-bad { color: var(--rust-deep); }
@@ -148,3 +148,5 @@
   .send-examples { grid-column: 1; }
   .send .bench-code textarea { min-height: 260px; }
 }
+.picker-filter { width: max-content; margin-bottom: 12px; }
+.picker-filter button { min-height: 32px; padding: 0 12px; font-size: 15px; }

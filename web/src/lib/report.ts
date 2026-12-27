@@ -1,5 +1,5 @@
-import { compilers, type Compiler } from "./compilers";
-import { compile, landmark, observe } from "./godbolt";
+import { compilerFor, compilers, type Compiler } from "./compilers";
+import { compile, explorerUrl, landmark, NO_CRASH, observe, versionName } from "./godbolt";
 import type { Job } from "./jobs";
 import { tokenize } from "./lexer";
 import { REPOSITORY } from "./site";
@@ -92,6 +92,17 @@ export async function toJob({ compiler, source, flags, origin }: Draft, signal?:
     baseline_source: source,
     origin: origin || `your crash ${id.slice(4, 8)}`,
   };
+}
+
+export function bugReport(job: Job, source: string, tokens: number): string {
+  const compiler = compilerFor(job.toolchains);
+  const versions = job.toolchains.map((version, index) => `${versionName(version)}: ${job.pattern[index] === NO_CRASH ? "no crash" : "crashes"}`).join(", ");
+  return [
+    `A smaller program for this crash, ${job.start_tokens} tokens down to ${tokens}:`,
+    `\`\`\`${compiler.file}\n${source.trimEnd()}\n\`\`\``,
+    `It crashes in the same place, \`${compiler.root}${job.crash.site}\`, and behaves like the original on every version I ran (${versions}). Flags: \`${job.flags.join(" ")}\`.`,
+    `[Run it on Compiler Explorer](${explorerUrl(job, source)})`,
+  ].join("\n\n");
 }
 
 export function sendUrl(job: Job, { compiler }: Pick<Draft, "compiler">): string {

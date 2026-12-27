@@ -108,7 +108,7 @@ export function layout(tokens: string[], width = 56): Placed[] {
     if (OPENERS.has(token) && token !== "{") groups += 1;
     if (token === ")" || token === "]") groups = Math.max(0, groups - 1);
     const closesAttribute = token === "]" && groups === 0 && attributeStart(tokens, index);
-    if (token.startsWith("//")) breakLine();
+    if (token.startsWith("//") || (token === ":" && ACCESS.has(before ?? ""))) breakLine();
     else if (token === "{" && block) {
       depth += 1;
       breakLine();
@@ -118,6 +118,7 @@ export function layout(tokens: string[], width = 56): Placed[] {
   return placed;
 }
 
+const ACCESS = new Set(["public", "private", "protected"]);
 const LEADS = new Set(["&", "'", ".", "::"]);
 
 function glued(tokens: string[], index: number): boolean {

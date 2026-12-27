@@ -33,7 +33,7 @@ export function issueUrl(job: Job): string | null {
 
 export function jobName(job: Job): string {
   const issue = ISSUE.exec(job.origin);
-  return issue ? `#${issue[2]}${issue[3] ?? ""}` : job.origin.replaceAll("-", " ");
+  return issue ? `${issue[1] ? "LLVM " : "#"}${issue[2]}${issue[3] ?? ""}` : job.origin.replaceAll("-", " ");
 }
 
 export function runsInBrowser(job: Job): boolean {
