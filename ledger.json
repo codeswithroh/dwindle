@@ -44,6 +44,21 @@
    "tokens": 33,
    "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
    "source": "# ! [ feature ( generic_const_exprs ) ] const D : usize = 1 ; struct B < const M : usize = D > where [ u8 ; M ] : ;"
+  },
+  "e2181934792b4ff5": {
+   "tokens": 86,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "# ! [ feature ( generic_const_exprs ) ] fn c < const N : usize > ( _ : [ u8 ; N ] ) -> [ u8 ; 1 + N ] { loop { } } fn g < const N : usize > ( ) -> [ u8 ; 1 + ( N + 1 ) ] { c ( [ 0 ; N + 1 ] ) } fn main ( ) { g :: < 0 > ( ) ; }"
+  },
+  "ee32c6f539971b46": {
+   "tokens": 115,
+   "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+   "source": "trait G < 'a > { type I ; } trait L { type I ; } impl < F : for < 'a > G < 'a > > L for F { type I = * const dyn for < 'b > G < 'b , I = < F as G < 'b > > :: I > ; } impl < 'a , F : Fn ( & 'a u8 ) -> O , O > G < 'a > for F { type I = O ; } fn f ( _ : < fn ( & u8 ) -> & u8 as L > :: I ) { }"
+  },
+  "08a52ebcbcfbfacb": {
+   "tokens": 194,
+   "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+   "source": "struct W < T > ( T ) ; trait Id { type O ; } impl < T > Id for T { type O = u16 ; } trait P { } impl < 'c > P for & 'c W < fn ( < & & 'c u64 as Id > :: O ) > { } trait J { } impl < T : P > J for T { } trait S { type A ; } impl < X > S for X where for < 'd > & 'd W < X > : J { type A = u8 ; } impl < Z : Fn ( u16 ) > S for Z { type A = i32 ; } fn p < T > ( ) -> < T as S > :: A where for < 'a > & 'a W < T > : J { 1 } fn q < T > ( ) where for < 'a > & 'a W < T > : J { p ( ) ; } fn main ( ) { q ( ) }"
   }
  },
  "rounds": [
@@ -239,6 +254,63 @@
      "reason": "accepted"
     }
    ]
+  },
+  {
+   "index": 3,
+   "closes": 8752445,
+   "awards": [
+    {
+     "job_id": "e2181934792b4ff5",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 599,
+     "after": 86,
+     "halvings": 2.8001474380866878,
+     "source": "# ! [ feature ( generic_const_exprs ) ] fn c < const N : usize > ( _ : [ u8 ; N ] ) -> [ u8 ; 1 + N ] { loop { } } fn g < const N : usize > ( ) -> [ u8 ; 1 + ( N + 1 ) ] { c ( [ 0 ; N + 1 ] ) } fn main ( ) { g :: < 0 > ( ) ; }"
+    },
+    {
+     "job_id": "ee32c6f539971b46",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "before": 337,
+     "after": 115,
+     "halvings": 1.5511147302374833,
+     "source": "trait G < 'a > { type I ; } trait L { type I ; } impl < F : for < 'a > G < 'a > > L for F { type I = * const dyn for < 'b > G < 'b , I = < F as G < 'b > > :: I > ; } impl < 'a , F : Fn ( & 'a u8 ) -> O , O > G < 'a > for F { type I = O ; } fn f ( _ : < fn ( & u8 ) -> & u8 as L > :: I ) { }"
+    },
+    {
+     "job_id": "08a52ebcbcfbfacb",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "before": 373,
+     "after": 194,
+     "halvings": 0.9431189780681102,
+     "source": "struct W < T > ( T ) ; trait Id { type O ; } impl < T > Id for T { type O = u16 ; } trait P { } impl < 'c > P for & 'c W < fn ( < & & 'c u64 as Id > :: O ) > { } trait J { } impl < T : P > J for T { } trait S { type A ; } impl < X > S for X where for < 'd > & 'd W < X > : J { type A = u8 ; } impl < Z : Fn ( u16 ) > S for Z { type A = i32 ; } fn p < T > ( ) -> < T as S > :: A where for < 'a > & 'a W < T > : J { 1 } fn q < T > ( ) where for < 'a > & 'a W < T > : J { p ( ) ; } fn main ( ) { q ( ) }"
+    }
+   ],
+   "refused": [],
+   "results": [
+    {
+     "job": "e2181934792b4ff5",
+     "miner": "5FyXJWJk6tXKrRH5WLuNbcXNxdFuJpMcS8pUBBVTvpWvJaZa",
+     "tokens": 6,
+     "reason": "does not crash"
+    },
+    {
+     "job": "e2181934792b4ff5",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 86,
+     "reason": "accepted"
+    },
+    {
+     "job": "ee32c6f539971b46",
+     "miner": "5FpS5qU9tKN6NNMaTjzPxcPHv8Fhfrj6djnCfcUekfEz4fy5",
+     "tokens": 115,
+     "reason": "accepted"
+    },
+    {
+     "job": "08a52ebcbcfbfacb",
+     "miner": "5F9iyAz6aNnpBCaztzf2vkWqNFzmConWktzbqP6MMvpzPqdg",
+     "tokens": 194,
+     "reason": "accepted"
+    }
+   ]
   }
  ],
  "netuid": 798,
@@ -250,6 +322,7 @@
   "5F1PM8Sz7RViD7juv4qcnWw7o7YWeg2AyoheSiN5YzXYoFox": "our impostor",
   "5H9UEnhfFMUkPKqtWkrXEpdwACxqJECvGGEKV1ZzZaWxwiWx": "our golfer",
   "5FU1JedqjeKZmX5WXRMHAL9d2Jjzmfk8RGcovtGMpuSnp1eT": "our crowd, first",
-  "5E2kQKpBJ8j3v1MctfVPTq34uphBWHYWZko71NRhDk6YCUBW": "our crowd, second"
+  "5E2kQKpBJ8j3v1MctfVPTq34uphBWHYWZko71NRhDk6YCUBW": "our crowd, second",
+  "5FyXJWJk6tXKrRH5WLuNbcXNxdFuJpMcS8pUBBVTvpWvJaZa": "our forger"
  }
 }
