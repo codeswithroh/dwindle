@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from dwindle import verifier
 from dwindle.baseline import describe
 from dwindle.lexer import count
 from dwindle.verifier import verify
@@ -67,3 +68,9 @@ def test_typed_crash_report_is_not_a_crash(job, wrap):
 def test_error_worded_like_a_summary_still_counts(job):
     small = load("105238-2.small")
     assert verify(small + 'compile_error!("aborting due");', job, 10_000).reason == "adds new compile errors"
+
+
+def test_a_crash_that_comes_and_goes_is_not_paid(job, monkeypatch):
+    seen = iter([None, None, "does not crash"])
+    monkeypatch.setattr(verifier, "_mismatch", lambda source, job: next(seen))
+    assert verify("fn a() {}", job, 10_000).reason == "does not crash the same way every time"

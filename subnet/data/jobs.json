@@ -1001,5 +1001,35 @@
   "baseline_tokens": 46,
   "baseline_source": "template <class> struct Tester {\n  struct Inner;\n};\ntemplate <class T> struct W {\n  static Tester<T>::Inner::T2 m;\n};\nvoid use() { W<int>::m; }\n",
   "origin": "llvm-226886"
+ },
+ {
+  "id": "aeff4b5e262041e4",
+  "source": "struct node {\n  constexpr int get(this auto&& self) noexcept { return 0; }\n  constexpr void apply(this auto&& self, auto&& f)\n      noexcept(noexcept(f(self.get()))) {}\n};\ntemplate <class T>\nconcept LambdaReadable = requires(T&& x) {\n  []<class U>(U&& y) {\n    y.apply([](auto) {});\n  }(x);\n};\nstatic_assert(LambdaReadable<const node&>);\n",
+  "flags": [
+   "-std=c++23"
+  ],
+  "toolchains": [
+   "clang 23.1.7",
+   "clang 19.1.7",
+   "clang 21.1.8",
+   "clang 22.1.8"
+  ],
+  "crash": {
+   "site": "clang::CodeGen::CodeGenModule::getMangledName",
+   "queries": [
+    "clang::CodeGen::CodeGenModule::EmitGlobal"
+   ],
+   "errors": 0
+  },
+  "pattern": [
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "-",
+   "clang::CodeGen::CodeGenModule::getMangledName",
+   "clang::CodeGen::CodeGenModule::getMangledName"
+  ],
+  "start_tokens": 106,
+  "baseline_tokens": 63,
+  "baseline_source": "struct node {\n  void apply(auto) {}\n};\ntemplate <class T>\nconcept LambdaReadable =\n    requires(T x) { []<class U>(U y) { y.apply([] {}); }(x); };\nstatic_assert(LambdaReadable<node &>);\n",
+  "origin": "llvm-255934"
  }
 ]

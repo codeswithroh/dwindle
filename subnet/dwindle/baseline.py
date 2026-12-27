@@ -10,10 +10,10 @@ from .compilers import compiler
 from .lexer import CPP, RUST, count
 from .models import Job
 from .sandbox import observe
-from .verifier import crash_pattern, landmark, same_crash, verify
+from .verifier import crash_pattern, landmark, repeats, verify
 
 REDUCER_TIMEOUT = 1_800
-REPEATS = 8
+JOB_REPEATS = 8
 
 
 class NotReproducible(ValueError):
@@ -50,10 +50,6 @@ def _cvise(workdir, source, job_file, environment, job):
     return area / check_file
 
 
-def _always_the_same(source, job):
-    return all(same_crash(source, job) for _ in range(REPEATS))
-
-
 def describe(source, flags, toolchains, origin=""):
     crash = observe(source, toolchains[0], flags)
     if crash is None:
@@ -61,7 +57,7 @@ def describe(source, flags, toolchains, origin=""):
     tokens = count(source, compiler(toolchains[0]).LANGUAGE)
     pattern = (landmark(crash, toolchains[0]), *crash_pattern(source, toolchains[1:], flags))
     job = Job(source, tuple(flags), tuple(toolchains), crash, pattern, tokens, tokens, source, origin)
-    if not _always_the_same(source, job):
+    if not repeats(source, job, JOB_REPEATS):
         raise NotReproducible(f"{origin or 'program'} does not crash the same way every time")
     return job
 

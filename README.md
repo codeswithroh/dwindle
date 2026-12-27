@@ -153,13 +153,29 @@ Three issues that were open in the Rust repository on 27 December 2026, paid in 
 
 The first two carry the label that asks for a smaller example. People have tried. On #135427 a user posted a version of 187 tokens in September 2026, made by hand and with treereduce, but it adds 7 compile errors that the original does not have. For #126696 the Rust test folder has a version of 111 tokens, and on rustc 1.101.0 it now crashes in a different place.
 
+Nine issues that were open in the LLVM repository on the same day, sent in rounds 4 and 5. The free tool here is C-Vise, run with our own checker as its test.
+
+| Issue | As reported | C-Vise | Our miner |
+| --- | --- | --- | --- |
+| [#173727](https://github.com/llvm/llvm-project/issues/173727) | 338 | 25 | **23** |
+| [#208972](https://github.com/llvm/llvm-project/issues/208972) | 178 | 134 | **129** |
+| [#117958](https://github.com/llvm/llvm-project/issues/117958) | 150 | 64 | **45** |
+| [#209095](https://github.com/llvm/llvm-project/issues/209095) | 111 | 94 | **54** |
+| [#255934](https://github.com/llvm/llvm-project/issues/255934) | 106 | 63 | **38** |
+| [#123471](https://github.com/llvm/llvm-project/issues/123471) | 105 | 80 | **39** |
+| [#141603](https://github.com/llvm/llvm-project/issues/141603) | 96 | 60 | **49** |
+| [#174951](https://github.com/llvm/llvm-project/issues/174951) | 93 | 39 | **25** |
+| [#226886](https://github.com/llvm/llvm-project/issues/226886) | 93 | 46 | **40** |
+
+We searched 1,552 open LLVM crash reports, found a program in 324, and 44 of those still crash Clang 23.1.7. We started with twelve and dropped three: one does not crash the same way every time, and two do not crash the same way in Compiler Explorer's builds of Clang.
+
 ### Twenty crashes from the Rust test folder
 
 We took the 20 largest crashes that still reproduce from the `tests/crashes` folder of rustc 1.101.0. We shrank each one with treereduce and C-Vise in two ways: alone and one after the other, and then again with our own checker as their test, so they had to follow the same rules as a miner. We kept the best result. Then a miner built on a language model, with C-Vise to finish, worked on the same 20.
 
 The miner had the smaller program on **14 of 20**. The free tools were as good or better on the other 6. Run without our checker, C-Vise drifted on 4 of 20 to a program that behaves like a different bug on other compiler versions.
 
-What this does not show: the twenty are curated files, three open reports is a small number, and it was one miner. No maintainer has reviewed these programs yet.
+What this does not show: the twenty are curated files, twelve open reports is a small number, and it was one miner. No maintainer has reviewed these programs yet.
 
 ## Limits
 

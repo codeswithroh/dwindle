@@ -4,7 +4,7 @@
 
 **Why a subnet.** The smallest program is hard to find, and no single tool always finds it. In our test of 20 crashes, a miner beat the best free tools on 14 and lost or tied on 6. That is a contest worth running.
 
-**On real reports.** Rust issue 135427 has been open since January 2025 with a label asking for a smaller example. It arrived at 398 tokens. A user posted a cut of 187 this September, but it adds 7 compile errors. Our miner reached 115 with none. On issue 126696 the free tools got from 736 to 599, and our miner got to 86.
+**On real reports.** Rust issue 135427 has been open since January 2025 with a label asking for a smaller example. It arrived at 398 tokens. A user posted a cut of 187 this September, but it adds 7 compile errors. Our miner reached 115 with none. On issue 126696 the free tools got from 736 to 599, and our miner got to 86. On nine open LLVM reports our miner ended smaller than C-Vise on all nine.
 
 The answer is checked by running the compiler, so validators agree without trusting each other. Anyone can replay a past round from the chain with one command and get the same weights.
 

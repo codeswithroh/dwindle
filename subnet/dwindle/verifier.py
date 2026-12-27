@@ -5,6 +5,7 @@ from .sandbox import observe
 
 MAX_SOURCE_BYTES = 64_000
 NO_CRASH = "-"
+REPEATS = 4
 
 
 def landmark(crash, version):
@@ -33,6 +34,10 @@ def same_crash(source, job):
     return _mismatch(source, job) is None
 
 
+def repeats(source, job, times=REPEATS):
+    return all(same_crash(source, job) for _ in range(times))
+
+
 def verify(source, job, best_tokens):
     if len(source.encode()) > MAX_SOURCE_BYTES:
         return Verdict(False, "too large")
@@ -43,4 +48,6 @@ def verify(source, job, best_tokens):
     if tokens >= best_tokens:
         return Verdict(False, "not smaller than the best known program", tokens)
     reason = _mismatch(source, job)
+    if reason is None and not repeats(source, job):
+        reason = "does not crash the same way every time"
     return Verdict(reason is None, reason or "accepted", tokens)
