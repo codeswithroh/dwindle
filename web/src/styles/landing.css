@@ -136,3 +136,15 @@
   .cheat-panel { min-height: 380px; }
   .footer > div span { margin-left: 0; width: 100%; }
 }
+
+.ways { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); padding: 0 var(--gutter); }
+.ways-tabs { display: grid; align-content: start; }
+.ways-tabs > * { display: flex; align-items: center; gap: 14px; min-height: 60px; text-align: left; text-decoration: none; font-size: 21px; border-top: 1px solid var(--line); color: var(--slate); transition: padding .35s var(--ease), color .2s; }
+.ways-tabs > :hover, .ways-tabs [aria-selected="true"] { padding-left: 12px; color: var(--rust-deep); }
+.ways-tabs [aria-selected="true"] { font-weight: 700; }
+.ways-panel { animation: way-in .45s var(--ease); }
+.ways-panel > p { max-width: 46ch; margin-bottom: 18px; font-size: 21px; line-height: 1.4; }
+.ways-panel .command { margin: 0; min-height: 196px; }
+@keyframes way-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 760px) { .ways { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .ways-panel { animation: none; } }

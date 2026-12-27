@@ -66,3 +66,8 @@ class Ledger:
 def load_jobs(path):
     jobs = [Job.from_dict(entry) for entry in json.loads(Path(path).read_text())]
     return {job.id: job for job in jobs}
+
+
+def append_job(path, job):
+    path = Path(path)
+    path.write_text(json.dumps([*json.loads(path.read_text()), job.to_dict()], indent=1) + "\n")

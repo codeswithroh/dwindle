@@ -57,6 +57,7 @@ function angleRoles(tokens: string[]): Map<number, "open" | "close"> {
 }
 
 function spaced(before: string, after: string, beforeRole?: string, afterRole?: string): boolean {
+  if (before === after && (before === ">" || before === "<")) return false;
   if (TIGHT_AFTER.has(before) || beforeRole === "open") return false;
   if (before === "*" && RAW_POINTERS.has(after)) return false;
   if (after === "?" && (before === ":" || before === "+")) return true;
@@ -107,7 +108,8 @@ export function layout(tokens: string[], width = 56): Placed[] {
     if (OPENERS.has(token) && token !== "{") groups += 1;
     if (token === ")" || token === "]") groups = Math.max(0, groups - 1);
     const closesAttribute = token === "]" && groups === 0 && attributeStart(tokens, index);
-    if (token === "{" && block) {
+    if (token.startsWith("//")) breakLine();
+    else if (token === "{" && block) {
       depth += 1;
       breakLine();
     } else if ((token === ";" && groups === 0) || (token === "}" && block && tokens[index + 1] !== ")" && tokens[index + 1] !== ";") || closesAttribute) breakLine();

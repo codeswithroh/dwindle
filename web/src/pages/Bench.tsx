@@ -1,10 +1,12 @@
-import { ArrowCounterClockwise, ArrowUpRight, CheckCircle, CircleNotch, Lightning, PencilSimple, Scissors, XCircle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, ArrowUpRight, CheckCircle, CircleNotch, Lightning, PencilSimple, Plus, Scissors, XCircle } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { check, explorerUrl, type CheckResult } from "../lib/godbolt";
+import { compilerFor } from "../lib/compilers";
+import { check, explorerUrl, landmark, versionName, type CheckResult } from "../lib/godbolt";
 import { issueUrl, jobById, jobName, jobs, runsInBrowser, type Job } from "../lib/jobs";
 import { layout, render } from "../lib/layout";
 import { bestFor, byMostSaved, minerName, useLedger, type Ledger } from "../lib/ledger";
+import { ownJobs } from "../lib/ownJobs";
 import { LexError, tokenize } from "../lib/lexer";
 import { fontWeight, halvings } from "../lib/pay";
 
@@ -14,7 +16,8 @@ function JobPicker({ current, ledger }: { current: Job; ledger: Ledger }) {
   const most = Math.max(...jobs.map((job) => job.start_tokens));
   return (
     <aside className="picker" aria-label="Crashes">
-      {byMostSaved(ledger).map((job) => {
+      <Link href="/send" className="picker-send" title="Check a crash of your own and shrink it here"><Plus size={18} weight="bold" /> Your crash</Link>
+      {[...ownJobs(), ...byMostSaved(ledger)].map((job) => {
         const best = bestFor(job, ledger);
         return (
           <Link key={job.id} href={`/bench/${job.id}`} className={job.id === current.id ? "is-here" : ""} title={`${job.start_tokens} tokens reported, ${best.tokens} now`}>
@@ -35,12 +38,12 @@ function VersionDots({ job, status }: { job: Job; status: Status }) {
     <div className="versions">
       {job.toolchains.map((version, index) => {
         const seen = status.kind === "done" ? status.result.observations[index] : undefined;
-        const matches = status.kind === "done" && (seen?.file ?? "-") === job.pattern[index];
+        const matches = status.kind === "done" && landmark(seen) === job.pattern[index];
         const state = status.kind === "running" ? "is-running" : status.kind !== "done" ? "" : matches ? "is-good" : "is-bad";
         const expected = job.pattern[index] === "-" ? "no crash" : `a crash in ${job.pattern[index]}`;
         return (
-          <span key={version} className={`version ${state}`} title={`rustc ${version}: expects ${expected}${status.kind === "done" ? `, got ${seen ? `a crash in ${seen.file}` : "no crash"}` : ""}`}>
-            <i />{version}
+          <span key={version} className={`version ${state}`} title={`${versionName(version)}: expects ${expected}${status.kind === "done" ? `, got ${seen ? `a crash in ${seen.landmark}` : "no crash"}` : ""}`}>
+            <i />{version.replace("clang ", "")}
           </span>
         );
       })}
@@ -99,18 +102,19 @@ function VerdictLine({ job, status, size, best }: { job: Job; status: Status; si
 function Workbench({ job, ledger }: { job: Job; ledger: Ledger }) {
   const best = bestFor(job, ledger);
   const storageKey = `dwindle:${job.id}`;
-  const [history, setHistory] = useState<string[]>(() => [localStorage.getItem(storageKey) ?? render(tokenize(job.source))]);
+  const [history, setHistory] = useState<string[]>(() => [localStorage.getItem(storageKey) ?? render(tokenize(job.source, job))]);
   const [typing, setTyping] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const running = useRef<AbortController | null>(null);
   const source = history.at(-1)!;
   const { tokens, problem } = useMemo(() => {
     try {
-      return { tokens: tokenize(source), problem: null };
+      return { tokens: tokenize(source, job), problem: null };
     } catch (error) {
       return { tokens: [], problem: error instanceof LexError ? error.message : String(error) };
     }
-  }, [source]);
+  }, [source, job]);
+  const compiler = compilerFor(job.toolchains);
   const inBrowser = runsInBrowser(job);
 
   useEffect(() => { localStorage.setItem(storageKey, source); }, [storageKey, source]);
@@ -144,9 +148,9 @@ function Workbench({ job, ledger }: { job: Job; ledger: Ledger }) {
         <output className="bench-count" style={{ fontWeight: fontWeight(tokens.length, job.start_tokens) }}>{tokens.length}</output>
         <div className="bench-scale" role="img" aria-label={`Yours ${tokens.length}, best ${best.tokens}, free tools ${job.baseline_tokens}, reported ${job.start_tokens}`}>
           <span className="bench-fill" style={{ width: `${(tokens.length / job.start_tokens) * 100}%` }} />
-          <button type="button" style={{ left: `${(best.tokens / job.start_tokens) * 100}%` }} title={`Load the best known program (${best.miner ? minerName(best.miner, ledger) : "free tools"})`} onClick={() => update(render(tokenize(best.source)))}>best {best.tokens}</button>
-          {best.miner && <button type="button" className="low" style={{ left: `${(job.baseline_tokens / job.start_tokens) * 100}%` }} title="Load what the free tools found" onClick={() => update(render(tokenize(job.baseline_source)))}>free tools {job.baseline_tokens}</button>}
-          <button type="button" className="end" style={{ left: "100%" }} title="Load the program as it was reported" onClick={() => update(render(tokenize(job.source)))}>reported {job.start_tokens}</button>
+          <button type="button" style={{ left: `${(best.tokens / job.start_tokens) * 100}%` }} title={`Load the best known program (${best.miner ? minerName(best.miner, ledger) : "free tools"})`} onClick={() => update(render(tokenize(best.source, job)))}>best {best.tokens}</button>
+          {best.miner && <button type="button" className="low" style={{ left: `${(job.baseline_tokens / job.start_tokens) * 100}%` }} title="Load what the free tools found" onClick={() => update(render(tokenize(job.baseline_source, job)))}>free tools {job.baseline_tokens}</button>}
+          <button type="button" className="end" style={{ left: "100%" }} title="Load the program as it was reported" onClick={() => update(render(tokenize(job.source, job)))}>reported {job.start_tokens}</button>
         </div>
       </header>
       <div className="bench-tools">
@@ -163,7 +167,7 @@ function Workbench({ job, ledger }: { job: Job; ledger: Ledger }) {
           : <CutBoard tokens={tokens} onCut={cut} />}
       </div>
       <div className="bench-foot">
-        <div className="crash-line"><span>must panic at</span><strong>compiler/{job.crash.site}</strong></div>
+        <div className="crash-line"><span>{compiler.verb}</span><strong>{compiler.root}{job.crash.site}</strong></div>
         <div className="bench-actions">
           {issueUrl(job) && <a className="text-link" href={issueUrl(job)!} target="_blank" rel="noreferrer">Bug report</a>}
           <a className="text-link" href={explorerUrl(job, source)} target="_blank" rel="noreferrer">Compiler Explorer <ArrowUpRight size={14} weight="bold" /></a>

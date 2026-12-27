@@ -10,6 +10,7 @@ _CHAR = re.compile(_PREFIX + r"'(?:\\.|[^'\\\n])+'" + _SUFFIX, re.S)
 _NUMBER = re.compile(r"\.?\d(?:[eEpP][+-]|'\w|[\w.])*")
 _IDENT = re.compile(r"[^\W\d]\w*")
 _PUNCT = re.compile(r"<=>|<<=|>>=|->\*|\.\.\.|\.\*|::|->|<<|\+\+|--|==|!=|<=|>=|&&|\|\||[-+*/%^&|]=|.", re.S)
+_PREPROCESSOR = re.compile(r"#|%:|\?\?=|_Pragma\b|__pragma\b")
 _ORDERED = (_STRING, _CHAR, _NUMBER, _IDENT, _PUNCT)
 
 
@@ -25,7 +26,7 @@ def comment(text, at):
 
 
 def token_end(text, at):
-    if text.startswith("#", at):
+    if _PREPROCESSOR.match(text, at):
         raise LexError("preprocessor lines are not allowed")
     raw = _RAW_STRING.match(text, at)
     if raw:

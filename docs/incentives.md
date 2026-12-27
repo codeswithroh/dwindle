@@ -17,9 +17,10 @@ Size is counted in tokens after comments and spaces are removed.
 
 | Attempt | What stops it |
 | --- | --- |
-| Send any tiny program that crashes the compiler | The crash must be at the same line, inside the same query |
+| Send any tiny program that crashes the compiler | The crash must be in the same place: line and query in rustc, function and caller in Clang |
 | Find another bug that hits the same line | The original crashes on some compiler versions and not on others. The entry must follow the same pattern on all four |
-| Type a fake crash report into the program, so the compiler prints it back | The checker asks the compiler for structured output, where program text stays quoted. Only the compiler's own panic line counts |
+| Type a fake crash report into the program, so the compiler prints it back | The checker asks the compiler for structured output, where program text stays quoted. Only the compiler's own panic line counts. Clang is told not to print source at all, and only its last stack dump is read |
+| Use a pragma that crashes Clang on demand | C++ entries may not touch the preprocessor, in any of its spellings |
 | Break the program until it crashes on the way down | An entry may not add compile errors |
 | Copy another miner's entry from the chain | Entries are locked with a timelock until the round closes, and each one carries a hash of its owner's key |
 | Reserve a place early, then swap in a copied entry once the others open | The validator opens the exact bytes that were on chain when the round closed. Anything written later is ignored |
@@ -39,4 +40,4 @@ Weights are set with exact values, because the split is a measurement and not a 
 
 - A crash that nobody can shrink further pays nothing. The queue has to keep moving.
 - The three rules on location, errors and versions make a different bug unlikely, not impossible. A maintainer still reads the result.
-- With one validator the published ledger is the check on us. Anyone can run `dwindle validate` and compare.
+- There is one validator, because the test chain gives the subnet one seat. `dwindle audit <round>` lets anyone replay a round from the chain and compare the weights. Rounds 0 to 3 match exactly.

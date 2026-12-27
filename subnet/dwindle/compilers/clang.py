@@ -9,10 +9,14 @@ _ERROR = re.compile(r"^(?:fatal )?error: ")
 _PLUMBING = re.compile(r"PrintStackTrace|SignalHandler|RunSignalHandlers|CrashRecovery|report_fatal_error|report_bad_alloc|llvm_unreachable")
 _TOOLCHAIN = "clang "
 FRAME_DEPTH = 2
-CLANG_HOME = Path(os.environ.get("DWINDLE_CLANG_HOME", Path.home() / ".dwindle" / "clang"))
+CLANG_HOME = Path(os.environ.get("DWINDLE_HOME", Path.home() / ".dwindle")) / "clang"
 
 NAME = "clang"
 LANGUAGE = "c++"
+VERSIONS = ("clang 23.1.7", "clang 19.1.7", "clang 21.1.8", "clang 22.1.8")
+TAGS = ("cpp", "c++", "cc", "cxx")
+REPOSITORY = "llvm/llvm-project"
+ORIGIN = "llvm-{}"
 FILE = "x.cpp"
 ENVIRONMENT = {}
 MEMORY_BYTES = 2 * 1024**3
@@ -32,7 +36,7 @@ def root(toolchain):
 
 
 def install_hint(toolchain):
-    return f"./setup.sh clang ({_number(toolchain)})"
+    return f"./setup.sh, which installs Clang {_number(toolchain)}"
 
 
 def arguments(flags, source):

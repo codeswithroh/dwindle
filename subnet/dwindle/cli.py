@@ -9,7 +9,9 @@ from . import miner, validator
 from .audit import audit
 from .chain import CHANNELS, Chain
 from .hunt import hunt
-from .ledger import Ledger, load_jobs
+from .baseline import NotReproducible, with_baseline
+from .ledger import Ledger, append_job, load_jobs
+from .report import first_job, read
 from .rounds import Schedule
 from .settings import Settings
 
@@ -110,6 +112,16 @@ async def _jobs(options, settings):
         print(f"{job.id}  start {job.start_tokens:4}  free tools {job.baseline_tokens:4}  best {ledger.best_tokens(job):4}  {job.origin}")
 
 
+async def _add(options, settings):
+    job = first_job(read(options.report))
+    if job.id in load_jobs(options.jobs):
+        raise SystemExit(f"{job.origin} is already job {job.id}")
+    print(f"{job.origin} crashes in {job.crash.site}, {job.start_tokens} tokens; running the free tools")
+    job = with_baseline(job)
+    append_job(options.jobs, job)
+    print(f"added job {job.id}: {job.start_tokens} tokens reported, {job.baseline_tokens} with free tools")
+
+
 async def _show(options, settings):
     print(load_jobs(options.jobs)[options.job].source, end="")
 
@@ -122,6 +134,10 @@ def _parser():
     commands = parser.add_subparsers(required=True)
 
     commands.add_parser("jobs", help="list open jobs").set_defaults(run=_jobs)
+
+    add = commands.add_parser("add", help="turn a bug report or a program file into a job")
+    add.add_argument("report", help="a GitHub issue link, owner/repo#number, or a .rs or .cpp file")
+    add.set_defaults(run=_add)
 
     show = commands.add_parser("show", help="print the crashing program of a job")
     show.add_argument("job")
@@ -168,3 +184,5 @@ def main():
         asyncio.run(options.run(options, Settings.load(options.settings)))
     except miner.NotWorthSending as refusal:
         raise SystemExit(f"not sent: {refusal}") from None
+    except NotReproducible as refusal:
+        raise SystemExit(f"not a job: {refusal}") from None

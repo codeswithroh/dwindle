@@ -36,13 +36,13 @@ function previousSource(rounds: Round[], position: number, award: Award): string
 
 function Replay({ award, before, ledger }: { award: Award; before: string; ledger: Ledger }) {
   const [stage, setStage] = useState(0);
-  const strands = useMemo(() => align([tokenize(before), tokenize(award.source)]), [before, award]);
+  const job = jobById(award.job_id);
+  const strands = useMemo(() => align([before, award.source].map((source) => tokenize(source, job ?? { toolchains: [] }))), [before, award, job]);
   useEffect(() => {
     setStage(0);
     const timer = setTimeout(() => setStage(1), 900);
     return () => clearTimeout(timer);
   }, [award]);
-  const job = jobById(award.job_id);
   return (
     <article className="replay" onPointerEnter={() => setStage(0)} onPointerLeave={() => setStage(1)}>
       <header>

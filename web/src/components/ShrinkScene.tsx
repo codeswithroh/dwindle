@@ -2,7 +2,8 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { align } from "../lib/align";
-import { explorerUrl } from "../lib/godbolt";
+import { compilerFor } from "../lib/compilers";
+import { explorerUrl, versionName } from "../lib/godbolt";
 import { issueUrl, type Job } from "../lib/jobs";
 import { render } from "../lib/layout";
 import type { Best } from "../lib/ledger";
@@ -20,7 +21,8 @@ function stageAt(progress: number): number {
 export function ShrinkScene({ job, best }: { job: Job; best: Best }) {
   const root = useRef<HTMLElement>(null);
   const [stage, setStage] = useState(0);
-  const versions = useMemo(() => [job.source, job.baseline_source, best.source].map(tokenize), [job, best]);
+  const compiler = compilerFor(job.toolchains);
+  const versions = useMemo(() => [job.source, job.baseline_source, best.source].map((source) => tokenize(source, job)), [job, best]);
   const strands = useMemo(() => align(versions), [versions]);
   useScrollProgress(root, (progress) => setStage(stageAt(progress)), "top top", "bottom bottom");
   const size = versions[stage]!.length;
@@ -50,8 +52,8 @@ export function ShrinkScene({ job, best }: { job: Job; best: Best }) {
         <div className="shrink-code">
           <TokenField strands={strands} stage={stage} weight={420} />
           <div className="crash-line">
-            <span>rustc {job.toolchains[0]} panicked at</span>
-            <strong>compiler/{job.crash.site}</strong>
+            <span>{versionName(job.toolchains[0]!)} {compiler.verb}</span>
+            <strong>{compiler.root}{job.crash.site}</strong>
           </div>
           <div className="shrink-actions">
             <a className="button quiet" href={explorerUrl(job, render(versions[stage]!))} target="_blank" rel="noreferrer">

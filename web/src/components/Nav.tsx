@@ -1,9 +1,9 @@
 import { GithubLogo } from "@phosphor-icons/react";
 import { Link, useLocation } from "wouter";
+import { REPOSITORY } from "../lib/site";
 import { Wordmark } from "./Wordmark";
 
-const LINKS = [["/bench", "Bench"], ["/rounds", "Rounds"]] as const;
-export const REPOSITORY = "https://github.com/codeswithroh/dwindle";
+const LINKS = [["/bench", "Bench"], ["/rounds", "Rounds"], ["/send", "Send"]] as const;
 
 export function Nav() {
   const [path] = useLocation();

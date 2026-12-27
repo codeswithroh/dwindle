@@ -16,6 +16,10 @@ TARGET = "x86_64-unknown-linux-gnu"
 
 NAME = "rustc"
 LANGUAGE = "rust"
+VERSIONS = ("1.101.0", "1.88.0", "1.93.0", "1.98.0")
+TAGS = ("rust", "rs")
+REPOSITORY = "rust-lang/rust"
+ORIGIN = "{}"
 FILE = "x.rs"
 ENVIRONMENT = {"RUSTC_BOOTSTRAP": "1", "RUSTC_ICE": "0", "RUST_BACKTRACE": "0"}
 MEMORY_BYTES = 4 * 1024**3

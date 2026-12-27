@@ -18,7 +18,9 @@
 - [Why](#why)
 - [How a round works](#how-a-round-works)
 - [Mine](#mine)
+- [Send a crash](#send-a-crash)
 - [Validate](#validate)
+- [Check us](#check-us)
 - [What we measured](#what-we-measured)
 - [Limits](#limits)
 - [Layout](#layout)
@@ -47,9 +49,9 @@ sequenceDiagram
 An entry is paid only if it
 
 1. has fewer tokens than the best known program,
-2. crashes at the same line, inside the same compiler query,
+2. crashes in the same place: the same line and query in rustc, or the same two compiler functions in Clang,
 3. adds no compile errors the original did not have,
-4. crashes in the same file, or not at all, on three other compiler versions, exactly as the original does.
+4. does what the original does on three other versions of the compiler, whether that is the same crash, another one or none.
 
 The payment is `log2(before / after)`, the number of times the best known program was halved. The smallest entry wins, and the earliest wins a tie. Whatever a round does not earn is burned. The reasons are in [docs/incentives.md](docs/incentives.md).
 
@@ -72,9 +74,50 @@ Make `smaller.rs` smaller, with any tool you like, then send it:
 .venv/bin/dwindle mine --wallet <name> <job> smaller.rs
 ```
 
-The command runs the validator's own checks first and tells you if the entry would be refused, so nothing is spent on a losing entry. `setup.sh` takes about a minute and installs four Rust toolchains and [bubblewrap](https://github.com/containers/bubblewrap), which keeps the programs away from your files and network.
+The command runs the validator's own checks first and tells you if the entry would be refused, so nothing is spent on a losing entry. `setup.sh` installs four versions of rustc, four of Clang, and [bubblewrap](https://github.com/containers/bubblewrap), which keeps the programs away from your files and network.
+
+### On autopilot
+
+```sh
+.venv/bin/dwindle hunt --wallet <name>
+```
+
+This goes through every open crash, tries cuts on each and seals up to four finds. The built-in shrinker is a simple one. To use your own, pass a command that rewrites the program file it is given:
+
+```sh
+.venv/bin/dwindle hunt --solver "python my_solver.py" --wallet <name>
+```
+
+### With an AI assistant
+
+`dwindle agent` is an [MCP](https://modelcontextprotocol.io) server. It gives an assistant four tools: `list_jobs`, `read_job`, `check_program` and, if you pass a wallet, `submit_program`.
+
+```json
+{
+  "mcpServers": {
+    "dwindle": {
+      "command": "/path/to/dwindle/subnet/.venv/bin/dwindle",
+      "args": ["agent", "--wallet", "<name>"]
+    }
+  }
+}
+```
+
+### In the browser
 
 No wallet yet? The [bench](https://dwindle-subnet.vercel.app/bench) lets you cut a program in the browser and run it on the same compiler versions through [Compiler Explorer](https://godbolt.org).
+
+## Send a crash
+
+[Send a crash](https://dwindle-subnet.vercel.app/send) takes a link to a Rust or LLVM bug report, finds the program in it, and crashes it on four compiler versions. You can shrink it on the bench right away or hand it to the miners as a GitHub issue.
+
+Whoever runs the queue turns a report into a job with one command. It checks that the crash repeats, then records what the free reducers achieve:
+
+```sh
+.venv/bin/dwindle add https://github.com/llvm/llvm-project/issues/226886
+```
+
+It needs [C-Vise](https://github.com/marxin/cvise) and, for Rust, [treereduce](https://github.com/langston-barrett/treereduce).
 
 ## Validate
 
@@ -84,13 +127,17 @@ No wallet yet? The [bench](https://dwindle-subnet.vercel.app/bench) lets you cut
 
 A validator reads what was sealed at the close of the round, waits for the key to appear on chain, opens the entries, runs the checks, and sets weights. [`subnet/data/subnet.json`](subnet/data/subnet.json) holds the subnet number, 798 on testnet, and the round timing. Our own validator writes each round to the [`ledger` branch](https://github.com/codeswithroh/dwindle/tree/ledger). To run one on GitHub's machines, copy [`ops/settle.yml`](ops/settle.yml) into `.github/workflows` and add the two hotkey secrets it names.
 
-New crashes become jobs with one command, which also records what the free reducers achieve:
+## Check us
+
+The test chain gives this subnet one validator seat, and it is ours. So the validator has to be checkable by someone who does not trust it.
 
 ```sh
-.venv/bin/python -m dwindle.build_jobs crash.rs --toolchains 1.101.0 1.88.0 1.93.0 1.98.0 --out data/jobs.json
+.venv/bin/dwindle audit 3
 ```
 
-It needs [treereduce](https://github.com/langston-barrett/treereduce) and [C-Vise](https://github.com/marxin/cvise) for the baseline.
+This reads the sealed entries of round 3 from the chain as they were when it closed, opens them with the drand key the chain stores, runs the compilers again and compares the pay it works out with the weights on chain. Any past round works, and no wallet is needed.
+
+The [rounds page](https://dwindle-subnet.vercel.app/rounds) does the lighter half of this in your browser. It reads the weights straight from a Bittensor node and compares them with the published ledger.
 
 ## What we measured
 
@@ -116,7 +163,9 @@ What this does not show: the twenty are curated files, three open reports is a s
 
 ## Limits
 
-- Only Rust compiler crashes for now. The checker needs a compiler, a panic site and a few versions, so LLVM and others are a new adapter.
+- Rust and Clang crashes for now. Another compiler is [one more module](subnet/dwindle/compilers) that says how to run it and how to read its crash.
+- C++ programs may not use the preprocessor, so a report has to be preprocessed first.
+- A few crashes depend on memory layout and do not repeat every time. Those are refused as jobs.
 - An entry has to fit in 900 bytes on chain after compression.
 - The subnet runs on testnet. The programs on it are public bug reports.
 - Each crash pays less as it gets smaller. The subnet needs a steady flow of new ones.

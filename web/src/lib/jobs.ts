@@ -1,3 +1,4 @@
+import { ownJobs } from "./ownJobs";
 import raw from "../data/jobs.json";
 
 export interface Job {
@@ -13,10 +14,12 @@ export interface Job {
   origin: string;
 }
 
+const ISSUE = /^(llvm-)?(\d{4,})(-\d+)?/;
+
 export const jobs = raw as Job[];
 
 export function jobById(id: string): Job | undefined {
-  return jobs.find((job) => job.id === id);
+  return [...ownJobs(), ...jobs].find((job) => job.id === id);
 }
 
 export function jobByOrigin(origin: string): Job | undefined {
@@ -24,13 +27,13 @@ export function jobByOrigin(origin: string): Job | undefined {
 }
 
 export function issueUrl(job: Job): string | null {
-  const issue = /^(\d{4,})/.exec(job.origin);
-  return issue ? `https://github.com/rust-lang/rust/issues/${issue[1]}` : null;
+  const issue = ISSUE.exec(job.origin);
+  return issue ? `https://github.com/${issue[1] ? "llvm/llvm-project" : "rust-lang/rust"}/issues/${issue[2]}` : null;
 }
 
 export function jobName(job: Job): string {
-  const issue = /^(\d{4,})(-\d+)?/.exec(job.origin);
-  return issue ? `#${issue[1]}${issue[2] ?? ""}` : job.origin.replaceAll("-", " ");
+  const issue = ISSUE.exec(job.origin);
+  return issue ? `#${issue[2]}${issue[3] ?? ""}` : job.origin.replaceAll("-", " ");
 }
 
 export function runsInBrowser(job: Job): boolean {
