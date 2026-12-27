@@ -22,7 +22,7 @@ Size is counted in tokens after comments and spaces are removed.
 | Type a fake crash report into the program, so the compiler prints it back | The checker asks the compiler for structured output, where program text stays quoted. Only the compiler's own panic line counts. Clang is told not to print source at all, and only its last stack dump is read |
 | Use a pragma that crashes Clang on demand | C++ entries may not touch the preprocessor, in any of its spellings |
 | Break the program until it crashes on the way down | An entry may not add compile errors |
-| Send a program that crashes only some of the time | The winning crash has to repeat five times in a row, so everyone who replays the round sees the same thing |
+| Send a program that crashes only some of the time | The winning crash has to repeat sixteen times in a row, so everyone who replays the round sees the same thing |
 | Copy another miner's entry from the chain | Entries are locked with a timelock until the round closes, and each one carries a hash of its owner's key |
 | Reserve a place early, then swap in a copied entry once the others open | The validator opens the exact bytes that were on chain when the round closed. Anything written later is ignored |
 | Copy an entry after it opens | It is no longer smaller than the best known program |

@@ -161,7 +161,7 @@ Nine issues that were open in the LLVM repository on the same day, sent in round
 | [#208972](https://github.com/llvm/llvm-project/issues/208972) | 178 | 134 | **129** |
 | [#117958](https://github.com/llvm/llvm-project/issues/117958) | 150 | 64 | **45** |
 | [#209095](https://github.com/llvm/llvm-project/issues/209095) | 111 | 94 | **54** |
-| [#255934](https://github.com/llvm/llvm-project/issues/255934) | 106 | 63 | **38** |
+| [#255934](https://github.com/llvm/llvm-project/issues/255934) | 106 | 63 | **50** |
 | [#123471](https://github.com/llvm/llvm-project/issues/123471) | 105 | 80 | **39** |
 | [#141603](https://github.com/llvm/llvm-project/issues/141603) | 96 | 60 | **49** |
 | [#174951](https://github.com/llvm/llvm-project/issues/174951) | 93 | 39 | **25** |

@@ -5,7 +5,7 @@ from .sandbox import observe
 
 MAX_SOURCE_BYTES = 64_000
 NO_CRASH = "-"
-REPEATS = 4
+REPEATS = 15
 
 
 def landmark(crash, version):

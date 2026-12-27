@@ -13,7 +13,7 @@ from .sandbox import observe
 from .verifier import crash_pattern, landmark, repeats, verify
 
 REDUCER_TIMEOUT = 1_800
-JOB_REPEATS = 8
+JOB_REPEATS = 24
 
 
 class NotReproducible(ValueError):
