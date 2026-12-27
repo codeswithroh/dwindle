@@ -164,7 +164,7 @@ Nine issues that were open in the LLVM repository on the same day, sent in round
 | [#255934](https://github.com/llvm/llvm-project/issues/255934) | 106 | 63 | **50** |
 | [#123471](https://github.com/llvm/llvm-project/issues/123471) | 105 | 80 | **39** |
 | [#141603](https://github.com/llvm/llvm-project/issues/141603) | 96 | 60 | **49** |
-| [#174951](https://github.com/llvm/llvm-project/issues/174951) | 93 | 39 | **25** |
+| [#174951](https://github.com/llvm/llvm-project/issues/174951) | 93 | 39 | **23** |
 | [#226886](https://github.com/llvm/llvm-project/issues/226886) | 93 | 46 | **40** |
 
 We searched 1,552 open LLVM crash reports, found a program in 324, and 44 of those still crash Clang 23.1.7. We started with twelve and dropped three: one does not crash the same way every time, and two do not crash the same way in Compiler Explorer's builds of Clang.

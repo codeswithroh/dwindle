@@ -41,4 +41,4 @@ Weights are set with exact values, because the split is a measurement and not a 
 
 - A crash that nobody can shrink further pays nothing. The queue has to keep moving.
 - The three rules on location, errors and versions make a different bug unlikely, not impossible. A maintainer still reads the result.
-- There is one validator, because the test chain gives the subnet one seat. `dwindle audit <round>` lets anyone replay a round from the chain and compare the weights. Rounds 0 to 4 match exactly.
+- There is one validator, because the test chain gives the subnet one seat. `dwindle audit <round>` lets anyone replay a round from the chain and compare the weights. Rounds 0 to 5 match exactly.
