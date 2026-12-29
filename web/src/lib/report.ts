@@ -102,6 +102,7 @@ export function bugReport(job: Job, source: string, tokens: number): string {
     `\`\`\`${compiler.file}\n${source.trimEnd()}\n\`\`\``,
     `It crashes in the same place, \`${compiler.root}${job.crash.site}\`, and behaves like the original on every version I ran (${versions}). Flags: \`${job.flags.join(" ")}\`.`,
     `[Run it on Compiler Explorer](${explorerUrl(job, source)})`,
+    "_Before posting: say in your own words how you made this, and whether an AI tool wrote any of it._",
   ].join("\n\n");
 }
 
