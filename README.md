@@ -10,7 +10,12 @@
   <a href="https://dwindle-subnet.vercel.app">Site</a> ·
   <a href="https://dwindle-subnet.vercel.app/bench">Shrink a crash in the browser</a> ·
   <a href="docs/incentives.md">Incentive design</a> ·
-  <a href="docs/pitch.md">Pitch</a>
+  <a href="docs/pitch.md">Pitch</a> ·
+  <a href="VIDEO">Video</a>
+</p>
+
+<p align="center">
+  <a href="VIDEO"><img src="docs/media/video.jpg" width="720" alt="Watch the 97 second demo: one Rust crash cut from 398 tokens to 115"></a>
 </p>
 
 ## Contents
