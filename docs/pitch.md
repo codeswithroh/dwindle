@@ -12,7 +12,7 @@ The answer is checked by running the compiler, so validators agree without trust
 
 **How we reach them.**
 
-1. Start with public Rust crashes. A maintainer sees a small program in an issue, with the compiler output that proves it. We post only with a person reviewing, and we say how it was made.
+1. Start with public Rust crashes. A maintainer sees a small program in an issue, with the compiler output that proves it. A person writes each comment and says how the program was made, which is what [Rust's policy on AI tools](https://forge.rust-lang.org/policies/llm-usage.html) asks for.
 2. Offer the queue to people who run fuzzers in the open, who already file these reports. They send crashes and get small ones back.
 3. LLVM is already in, through a second checker. Databases and solvers come next. The checker changes; the contest does not.
 4. Charge teams for private queues with a deadline. Fees buy the subnet's token, which funds the miners.

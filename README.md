@@ -10,7 +10,12 @@
   <a href="https://dwindle-subnet.vercel.app">Site</a> ·
   <a href="https://dwindle-subnet.vercel.app/bench">Shrink a crash in the browser</a> ·
   <a href="docs/incentives.md">Incentive design</a> ·
-  <a href="docs/pitch.md">Pitch</a>
+  <a href="docs/pitch.md">Pitch</a> ·
+  <a href="https://youtu.be/cKu6OmHEoPY">Video</a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/cKu6OmHEoPY"><img src="docs/media/video.jpg" width="720" alt="Watch the 97 second demo: one Rust crash cut from 398 tokens to 115"></a>
 </p>
 
 ## Contents
@@ -153,19 +158,19 @@ Three issues that were open in the Rust repository on 27 December 2026, paid in 
 
 The first two carry the label that asks for a smaller example. People have tried. On #135427 a user posted a version of 187 tokens in September 2026, made by hand and with treereduce, but it adds 7 compile errors that the original does not have. For #126696 the Rust test folder has a version of 111 tokens, and on rustc 1.101.0 it now crashes in a different place.
 
-Nine issues that were open in the LLVM repository on the same day, sent in rounds 4 and 5. The free tool here is C-Vise, run with our own checker as its test.
+Nine issues that were open in the LLVM repository on the same day, sent in rounds 4 and 5. Five of them got shorter in round 51, found by `dwindle hunt`, the automatic miner. The free tool here is C-Vise, run with our own checker as its test.
 
 | Issue | As reported | C-Vise | Our miner |
 | --- | --- | --- | --- |
 | [#173727](https://github.com/llvm/llvm-project/issues/173727) | 338 | 25 | **23** |
-| [#208972](https://github.com/llvm/llvm-project/issues/208972) | 178 | 134 | **129** |
-| [#117958](https://github.com/llvm/llvm-project/issues/117958) | 150 | 64 | **45** |
+| [#208972](https://github.com/llvm/llvm-project/issues/208972) | 178 | 134 | **126** |
+| [#117958](https://github.com/llvm/llvm-project/issues/117958) | 150 | 64 | **43** |
 | [#209095](https://github.com/llvm/llvm-project/issues/209095) | 111 | 94 | **54** |
-| [#255934](https://github.com/llvm/llvm-project/issues/255934) | 106 | 63 | **50** |
+| [#255934](https://github.com/llvm/llvm-project/issues/255934) | 106 | 63 | **43** |
 | [#123471](https://github.com/llvm/llvm-project/issues/123471) | 105 | 80 | **39** |
-| [#141603](https://github.com/llvm/llvm-project/issues/141603) | 96 | 60 | **49** |
+| [#141603](https://github.com/llvm/llvm-project/issues/141603) | 96 | 60 | **47** |
 | [#174951](https://github.com/llvm/llvm-project/issues/174951) | 93 | 39 | **23** |
-| [#226886](https://github.com/llvm/llvm-project/issues/226886) | 93 | 46 | **40** |
+| [#226886](https://github.com/llvm/llvm-project/issues/226886) | 93 | 46 | **34** |
 
 We searched 1,552 open LLVM crash reports, found a program in 324, and 44 of those still crash Clang 23.1.7. We started with twelve and dropped three: one does not crash the same way every time, and two do not crash the same way in Compiler Explorer's builds of Clang.
 
