@@ -1,0 +1,13 @@
+Before anyone can fix a compiler crash, someone has to cut the program that causes it down to the few lines that matter. Dwindle is a Bittensor subnet where miners compete to do that. Validators run the compiler again and pay by how many times the best known program was halved.
+
+Try it: https://dwindle-subnet.vercel.app
+Code and setup: https://github.com/codeswithroh/dwindle
+Live on the Bittensor testnet as subnet 798
+
+What the numbers mean:
+The crash in the video is Rust issue 135427: 398 tokens as reported, 337 with the best free tool, 115 from our miner.
+On 20 crashes from Rust's own test folder, our miner ended smaller than the best free tool on 14.
+About 300 is the number of open Rust and LLVM issues labelled as needing a smaller example on December 27, 2026 (177 and 135).
+All paid miners so far are our own.
+
+Made for the 2026 Bittensor Global Hackathon, Track 1: Build a Subnet.

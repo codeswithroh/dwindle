@@ -1,0 +1,231 @@
+1
+00:00:00,200 --> 00:00:01,310
+There's a crash in
+
+2
+00:00:01,320 --> 00:00:02,460
+the Rust compiler
+
+3
+00:00:02,470 --> 00:00:03,290
+that's been open
+
+4
+00:00:03,300 --> 00:00:04,940
+for almost two years,
+
+5
+00:00:04,950 --> 00:00:06,090
+and it's still tagged
+
+6
+00:00:06,100 --> 00:00:08,140
+as needing a smaller example.
+
+7
+00:00:08,150 --> 00:00:10,210
+Before anyone can fix a crash,
+
+8
+00:00:10,220 --> 00:00:12,140
+somebody has to cut the code
+
+9
+00:00:12,150 --> 00:00:13,590
+down to the few lines
+
+10
+00:00:13,600 --> 00:00:14,690
+that matter.
+
+11
+00:00:14,700 --> 00:00:16,390
+Around 300 Rust
+
+12
+00:00:16,400 --> 00:00:17,420
+and LLVM bugs
+
+13
+00:00:17,430 --> 00:00:19,890
+are stuck at that step.
+
+14
+00:00:19,900 --> 00:00:21,390
+Finding the smallest version
+
+15
+00:00:21,400 --> 00:00:22,120
+is hard,
+
+16
+00:00:22,130 --> 00:00:23,090
+but checking one
+
+17
+00:00:23,100 --> 00:00:24,690
+takes seconds.
+
+18
+00:00:24,700 --> 00:00:26,590
+So what if people got paid
+
+19
+00:00:26,600 --> 00:00:28,190
+to compete on it?
+
+20
+00:00:28,200 --> 00:00:30,020
+That's why I built Dwindle,
+
+21
+00:00:30,030 --> 00:00:31,540
+a Bittensor subnet
+
+22
+00:00:31,550 --> 00:00:33,690
+where miners shrink crashes,
+
+23
+00:00:33,700 --> 00:00:34,990
+live on testnet
+
+24
+00:00:35,000 --> 00:00:37,190
+as subnet 798.
+
+25
+00:00:37,200 --> 00:00:38,620
+So here's that crash.
+
+26
+00:00:38,630 --> 00:00:41,190
+It came in at 398 tokens,
+
+27
+00:00:41,200 --> 00:00:44,070
+the best free tool got it to 337,
+
+28
+00:00:44,080 --> 00:00:46,823
+and our miner got it to 115.
+
+29
+00:00:46,833 --> 00:00:49,053
+You're paid for how many times
+
+30
+00:00:49,063 --> 00:00:51,853
+you halve the best answer so far,
+
+31
+00:00:51,863 --> 00:00:53,773
+so a copy earns nothing,
+
+32
+00:00:53,783 --> 00:00:55,423
+and whatever nobody earns
+
+33
+00:00:55,433 --> 00:00:56,557
+gets burned.
+
+34
+00:00:56,567 --> 00:00:57,957
+People will try to cheat,
+
+35
+00:00:57,967 --> 00:00:59,807
+so we attacked it ourselves.
+
+36
+00:00:59,817 --> 00:01:00,987
+We copied answers,
+
+37
+00:01:00,997 --> 00:01:03,057
+swapped in a different bug,
+
+38
+00:01:03,067 --> 00:01:04,927
+even faked a crash report,
+
+39
+00:01:04,937 --> 00:01:07,023
+and they all got zero.
+
+40
+00:01:07,033 --> 00:01:08,743
+And you don't have to trust me,
+
+41
+00:01:08,753 --> 00:01:09,703
+because this page
+
+42
+00:01:09,713 --> 00:01:10,973
+checks the payouts
+
+43
+00:01:10,983 --> 00:01:12,253
+against the chain,
+
+44
+00:01:12,263 --> 00:01:13,837
+right in your browser.
+
+45
+00:01:13,847 --> 00:01:15,117
+Our miner doesn't
+
+46
+00:01:15,127 --> 00:01:16,157
+always win, though.
+
+47
+00:01:16,167 --> 00:01:17,607
+On 20 test crashes
+
+48
+00:01:17,617 --> 00:01:19,997
+it beat the free tools on 14,
+
+49
+00:01:20,007 --> 00:01:21,437
+and that's why this should be
+
+50
+00:01:21,447 --> 00:01:22,623
+an open contest.
+
+51
+00:01:22,633 --> 00:01:24,673
+We start with public bug reports,
+
+52
+00:01:24,683 --> 00:01:25,873
+then charge teams
+
+53
+00:01:25,883 --> 00:01:26,673
+who want their own
+
+54
+00:01:26,683 --> 00:01:28,090
+crashes shrunk.
+
+55
+00:01:28,100 --> 00:01:29,860
+So go open Dwindle,
+
+56
+00:01:29,870 --> 00:01:30,820
+pick a crash,
+
+57
+00:01:30,830 --> 00:01:32,740
+and see how small
+
+58
+00:01:32,750 --> 00:01:33,823
+you can make it.
